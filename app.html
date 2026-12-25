@@ -18,9 +18,8 @@ const TEXT_SECONDS = 2.8;                   // сколько секунд де�
 // двойное нажатие на экран пропускает текст в облаках
 const HINT = "нажми на конверт";
 const TAPS_TO_OPEN = 3;                     // сколько нажатий нужно
-const LETTER_1 = ["мейби", "секс?"];        // первое письмо (не то)
 const OOPS = "ой, не тот конверт";
-const LETTER_2 = ["газ", "накуримся на", "новогодних?"];   // строки до 12 букв
+const LETTER_2 = ["газ", "напьемся на", "новогодних?"];   // строки до 12 букв
 const BTN_YES = "ГААААААААААЗ";
 const BTN_NO = "мейби бейби маленькая стерва";
 const PEOPLE = [                            // face: lizard, gorilla, fox, orang
@@ -33,7 +32,7 @@ const PLACES = [                            // icon: uni, house
   { id: "filfak", name: "филфак", icon: "uni" },
   { id: "amina", name: "хата Амины", icon: "house" }
 ];
-const TICKET_TITLE = "накур на новогодних";
+const TICKET_TITLE = "пьянка на новогодних";
 const TICKET_NO = "LD1309";
 const NOBODY = "вдвоем";               // если участники не выбраны
 const TICKET_FOOT = "возврату не подлежит";
@@ -189,7 +188,12 @@ const GL = {
   "І": "1110001000010000100011100", "Л": "0111101001010010100110001", "Ы": "1000110001111011010111101", "Г": "1111110000100001000010000",
   "Ү": "1000101010001000010000100", "Д": "0111001010010101111110001", "П": "1111110001100011000110001", "Ь": "1000010000111101000111110",
   "С": "0111110000100001000001111", "И": "1000110011101011100110001", "Н": "1000110001111111000110001",
-  "S": "0111110000011100000111110", "Қ": "1001010100110001010010011", "2": "1111000001011101000011111", "7": "1111100001000100010000100", "←": "0010001000111110100000100", "Х": "1000101010001000101010001", "В": "1111010001111101000111110", "Ё": "0101011111100001111011111"
+  "S": "0111110000011100000111110", "Қ": "1001010100110001010010011", "2": "1111000001011101000011111", "7": "1111100001000100010000100", "←": "0010001000111110100000100", "Х": "1000101010001000101010001", "В": "1111010001111101000111110", "Ё": "0101011111100001111011111",
+  "З": "1111000001011100000111110", "Й": "0010010001100111010111001", "Ч": "1000110001011110000100001", "Ш": "1010110101101011010111111", "Щ": "1010110101101011111100001",
+  "Ъ": "1100001000011100100101110", "Э": "1111000001011110000111110", "Ю": "1001010101111011010110010", "Я": "0111110001011110100110001",
+  "0": "0111010011101011100101110", "1": "0010001100001000010001110", "3": "1111000001001100000111110", "4": "1001010010111110001000010", "5": "1111110000111100000111110",
+  "6": "0111010000111101000101110", "8": "0111010001011101000101110", "9": "0111010001011110000101110", ".": "0000000000000000000000100", ",": "0000000000000000010001000",
+  ":": "0000000100000000010000000", "-": "0000000000011100000000000", "№": "1001011010111101011010011"
 };
 function sign(g, str, x, y, col) {
   for (const ch of str) {
@@ -459,11 +463,10 @@ function makeProps(w, h) {
   const g = mk(w, h), r = rng(31), B = h - 3;
   tree(g, 122, B, 1, "bloom", r); lamp(g, 30, B); bench(g, 88, B); bomzh(g, 88, B); fountain(g, 206, B); lamp(g, 150, B); lamp(g, 268, B);
   umbrella(g, 306, B, "#e0527f"); umbrella(g, 350, B, "#e0527f"); tree(g, 390, B, 1, "apple", r);
-  easel(g, 428, B, 0); easel(g, 452, B, 1); easel(g, 476, B, 2); lamp(g, 536, B); tree(g, 502, B, 1, "bloom", r); bench(g, 580, B);
+  easel(g, 428, B, 0); easel(g, 452, B, 1); easel(g, 476, B, 2); lamp(g, 536, B); tree(g, 502, B, 1, "bloom", r);
   lamp(g, 700, B); easel(g, 722, B, 1); easel(g, 746, B, 0); tree(g, 787, B, 1, "apple", r);
   for (const x of [120, 130, 250, 256, 530, 650, 658]) { R(g, "#8a6f9f", x, B - 4, 5, 3); R(g, "#c9b3cf", x + 1, B - 4, 3, 1); R(g, "#6b4f85", x - 1, B - 6, 2, 3); R(g, "#ffb35f", x - 2, B - 5); R(g, "#d9708a", x + 1, B - 1); R(g, "#d9708a", x + 3, B - 1); }
   roadSign(g, 618, B);
-  furry(g, 546, B);
   person(g, 640, B, { shirt: "#24202c", pants: "#3a2440", board: true, hair: "#24202c", mohawk: "#ff3d9a", studs: true, chain: true, pierce: true, skin: "#f3d0bc" });
   person(g, 656, B, { shirt: "#e0a33a", flip: true, long: true, hair: "#6a3a2a", pants: "#5a4a8a" }); opros(g, 668, B);
   person(g, 46, B, { shirt: "#1e1a26", pants: "#2a2238", board: true, long: true, hair: "#16121c", emo: "#ff3d9a", stripes: true, pierce: true, skin: "#f6dcd0" });
@@ -513,64 +516,62 @@ function drawFlap(g, ox, oy, w, tip, s, px) {
 }
 function makeSmallEnv() { const w = 27, h = 18, g = mk(w, h); g.drawImage(envFront(w, h, 10), 0, 0); drawFlap(g, 0, 0, w, 10, 1, 1); g.clearRect(0, 0, 1, 1); g.clearRect(w - 1, 0, 1, 1); heart(g, 13, 9, false); return g.canvas; }
 
-/* ---------- Кот: исходный рисунок, 4 кадра шага «тыц-тыц» ---------- */
-const CAT = { W: 112, H: 78, GY: 72, N: 4 };
+/* ---------- Кот в стиле Stardew Valley: 4 кадра шага ---------- */
+const CAT = { S: 2, GW: 40, GH: 28, N: 4 };
 function makeCat() {
-  const { W, H, GY, N } = CAT, frames = [], env = makeSmallEnv();
-  const orange = { l: "#ffb566", m: "#f08a3c", d: "#cc6330" }, far = { l: "#c8643a", m: "#b35331", d: "#8f3d2e" }, cream = { l: "#fff0cf", m: "#ffd79a", d: "#f0ae6a" }, dark = "#9c4427", OUT = "#47183a";
+  const { S, GW, GH, N } = CAT, frames = [], env = makeSmallEnv();
+  const C = { o: "#f0903c", L: "#ffb468", D: "#c8642c", s: "#a84a22", c: "#fff0d0", cd: "#f2cf98", p: "#f58aa0", k: "#2b130c", O: "#3b1a12", f: "#d97a36", fd: "#a9552a",
+    r: "#d81e2c", rl: "#ff4a52", rd: "#a3121f", rf: "#7d0d18" };
+  const LEGS = [
+    { b: 0, far: [[18, 0], [31, 0]], near: [[15, 0], [28, 0]] },
+    { b: -1, far: [[19, 0], [27, 1]], near: [[13, 1], [30, 0]] },
+    { b: 0, far: [[18, 0], [31, 0]], near: [[15, 0], [28, 0]] },
+    { b: -1, far: [[14, 1], [31, 0]], near: [[18, 0], [26, 1]] }];
   for (let f = 0; f < N; f++) {
-    const buf = new Array(W * H).fill(null), ph = (f + .25) / N, TAU = Math.PI * 2;
-    const M = () => new Uint8Array(W * H);
-    const set = (m, x, y) => { if (x >= 0 && y >= 0 && x < W && y < H) m[y * W + x] = 1; };
-    const ell = (m, cx, cy, a, b, p = 2) => { for (let y = Math.floor(cy - b); y <= cy + b; y++) for (let x = Math.floor(cx - a); x <= cx + a; x++) if (Math.pow(Math.abs((x + .5 - cx) / a), p) + Math.pow(Math.abs((y + .5 - cy) / b), p) <= 1) set(m, x, y); };
-    const cap = (m, x1, y1, x2, y2, r1, r2) => { const n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) * 2) + 1; for (let i = 0; i <= n; i++) { const t = i / n; ell(m, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, r1 + (r2 - r1) * t, r1 + (r2 - r1) * t); } };
-    const tri = (m, a, b, c) => { const s = (p, q, x, y) => (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x + .5, Y = y + .5, u = s(a, b, X, Y), v = s(b, c, X, Y), w = s(c, a, X, Y); if ((u >= 0 && v >= 0 && w >= 0) || (u <= 0 && v <= 0 && w <= 0)) m[y * W + x] = 1; } };
-    const put = (m, P, paint) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!m[i]) continue; const up = y && m[i - W], dn = m[i + W], d2 = m[i + 2 * W], rt = m[i + 1];
-      let c = !up ? P.l : (!dn || !rt || (!d2 && (x + y) % 2)) ? P.d : P.m; if (paint) c = paint(x, y, c, up, dn) || c; buf[i] = c; } };
-    const bob = Math.round(Math.sin(ph * TAU * 2) * 1), hb = Math.round(Math.sin(ph * TAU * 2 - .9) * 1);
-    // лапы: опора 62% цикла, перенос 38%
-    const foot = q => { q = mod(q, 1); if (q < .62) return [-10 + q / .62 * 20, 0]; const t = (q - .62) / .38, e = smooth(t); return [10 - 20 * e, -Math.sin(t * Math.PI) * 6.5]; };
-    const joint = (ax, ay, bx, by, l1, l2, dir) => { const dx = bx - ax, dy = by - ay, D = Math.min(Math.hypot(dx, dy), l1 + l2 - .05), a = Math.atan2(dy, dx), k = Math.acos(clamp((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1)); return [ax + Math.cos(a + dir * k) * l1, ay + Math.sin(a + dir * k) * l1]; };
-    const leg = (hind, q, P, ox, oy) => {
-      const [fx, fy] = foot(q), lift = -fy / 6.5, m = M();
-      if (hind) { const hx = 78 + ox, hy = 44 + bob + oy, px = 79 + ox + fx, py = GY - 2.5 + fy + oy, kx = px + 4 + lift, ky = py - 8, K = joint(hx, hy, kx, ky, 10, 11, 1);
-        cap(m, hx, hy, K[0], K[1], 8, 4.6); cap(m, K[0], K[1], kx, ky, 4.4, 2.5); cap(m, kx, ky, px + .5, py, 2.5, 2.4); ell(m, px - 1.4, py + .3, 4, 2.4); }
-      else { const hx = 45 + ox, hy = 45 + bob + oy, px = 43 + ox + fx, py = GY - 2.5 + fy + oy, kx = px + 1 + lift * 2.5, ky = py - 7, K = joint(hx, hy, kx, ky, 11, 11, -1);
-        cap(m, hx, hy, K[0], K[1], 6, 3.6); cap(m, K[0], K[1], kx, ky, 3.5, 2.6); cap(m, kx, ky, px, py, 2.6, 2.4); ell(m, px - 1.4, py + .3, 4, 2.4); }
-      const paw = GY - 5 + fy + oy; put(m, P, (x, y, c) => y >= paw ? (P === far ? (c === P.d ? "#b98a78" : "#dcb096") : (c === orange.d ? cream.d : cream.l)) : ((y | 0) === Math.round(paw - 5) || (y | 0) === Math.round(paw - 9)) ? (P === far ? far.d : dark) : null);
-    };
-    leg(true, ph + .5, far, 5, -2); leg(false, ph + .75, far, 5, -2);
+    const L = LEGS[f], b = L.b, G = Array.from({ length: GH }, () => Array(GW).fill(null)), REG = Array.from({ length: GH }, () => Array(GW).fill(""));
+    const set = (x, y, c, reg = "") => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < GW && y < GH) { G[y][x] = c; REG[y][x] = reg; } };
+    const E = (cx, cy, rx, ry, c, reg) => { for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 <= 1) set(x, y, c, reg); };
+    const T = (a, bb, cc, col, reg) => { const s = (p, q, x, y) => (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]); for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const X = x + .5, Y = y + .5, u = s(a, bb, X, Y), v = s(bb, cc, X, Y), w = s(cc, a, X, Y); if ((u >= 0 && v >= 0 && w >= 0) || (u <= 0 && v <= 0 && w <= 0)) set(x, y, col, reg); } };
+    const leg = ([x, up], far) => { for (let y = 19 + b; y <= 26 - up; y++) for (let i = 0; i < 3; i++) set(x + i, y, y >= 26 - up ? (far ? C.cd : C.c) : far ? C.f : C.o, far ? "far" : "o"); };
+    L.far.forEach(l => leg(l, true));
     // хвост
-    { const s = Math.sin(ph * TAU) * 3, s2 = Math.sin(ph * TAU - 1.1) * 4, m = M(), P = [[83, 37 + bob], [95, 38 + bob], [101 + s * .5, 24], [97 + s2, 9]], pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40, u = 1 - t; const x = u * u * u * P[0][0] + 3 * u * u * t * P[1][0] + 3 * u * t * t * P[2][0] + t * t * t * P[3][0], y = u * u * u * P[0][1] + 3 * u * u * t * P[1][1] + 3 * u * t * t * P[2][1] + t * t * t * P[3][1]; pts.push([x, y, t]); ell(m, x, y, 3.4 - t * .5, 3.4 - t * .5); }
-      put(m, orange, (x, y) => { let b = 1e9, T = 0; for (const p of pts) { const q = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (q < b) { b = q; T = p[2]; } } return T > .88 ? cream.l : (T * 9 % 2 > 1.25) ? dark : null; }); }
-    // корпус
-    { const m = M(); ell(m, 46, 41 + bob, 13, 11.5); ell(m, 76, 41 + bob, 12, 11.5); for (let x = 46; x <= 76; x++) { const t = (x - 46) / 30, sag = Math.sin(t * Math.PI); for (let y = Math.round(29.8 + bob + sag * 1.4); y <= 51.5 + bob - sag * 1; y++) set(m, x, y); } cap(m, 43, 38 + bob, 30, 29 + hb, 9, 9);
-      put(m, orange, (x, y, c, up) => { if (y > 47 + bob && x > 40) return (x + y) % 2 || y > 48 + bob ? cream.d : null; for (const [sx, L] of [[52, 9], [59, 11], [66, 11], [73, 12], [80, 11]]) { const t = y - 29 - bob; if (t >= 0 && t < L && Math.abs(x - (sx + Math.sin(t * .35) * 2)) < (t < L * .6 ? 1.4 : .8)) return dark; } return null; });
-      const c = M(); ell(c, 37, 44 + bob, 6.5, 8); put(c, cream); }
-    leg(true, ph, orange, 0, 0); leg(false, ph + .25, orange, 0, 0);
-    // уши
-    const hx = 26, hy = 23 + hb;
-    { const m = M(); tri(m, [hx - 13, hy - 5], [hx - 11, hy - 18], [hx - 1, hy - 9]); tri(m, [hx + 13, hy - 4], [hx + 12, hy - 18], [hx + 1, hy - 9]); put(m, orange); const k = M(); tri(k, [hx - 10, hy - 7], [hx - 9.5, hy - 14], [hx - 4, hy - 9]); tri(k, [hx + 10, hy - 7], [hx + 10, hy - 14], [hx + 4, hy - 9]); put(k, { l: "#ff9aa8", m: "#f47c95", d: "#c9566f" }); }
-    // голова
-    { const m = M(); ell(m, hx, hy, 15, 12, 2.7); put(m, orange, (x, y) => { const X = x - hx, Y = y - hy; if (Y < -5 && (Math.abs(X) <= 1 || (Math.abs(Math.abs(X) - 5) <= 0 && Y < -6))) return dark; if (X > 11 && (Y === 0 || Y === 4)) return dark; if (X < -12 && (Y === 0 || Y === 4)) return dark; return null; });
-      const z = M(); ell(z, hx - 7, hy + 6, 6, 4.4); ell(z, hx + 1, hy + 6, 6, 4.4); put(z, { l: cream.l, m: cream.l, d: cream.m });
-      const p = (c, x, y, w = 1, h = 1) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) buf[(hy + y + j) * W + hx + x + i] = c; };
-      const blink = f === 13; for (const X of [-11, 4]) { if (blink) { p(OUT, X, 0, 4, 1); } else { p(OUT, X, -3, 4, 5); p("#6a3550", X + 1, 0, 2, 2); p("#fff", X, -3, 2, 2); p("#ffd0e0", X + 3, 1); } }
-      p("#e8527e", -5, 2, 4, 1); p("#e8527e", -4, 3, 2, 1); p("#ff9ab0", -5, 2); p("#ff9a8a", -13, 3, 3, 2); p("#ff9a8a", 7, 3, 3, 2); }
+    for (let i = 0; i <= 20; i++) { const t = i / 20, x = 33 + t * 4 + Math.sin(t * 2.2) * 1.5, y = 15 + b - t * 12; E(x, y, 1.7 - t * .3, 1.7 - t * .3, t > .85 ? C.c : (i % 6 < 2 && t < .85) ? C.s : C.o, t > .85 ? "c" : "o"); }
+    E(25, 17 + b, 10, 5.8, C.o, "o"); E(17, 15 + b, 4, 4.6, C.o, "o");
+    T([5, 8 + b], [5.5, 1 + b], [10.5, 5 + b], C.o, "o"); T([11.5, 5 + b], [16.5, 1 + b], [17, 8 + b], C.o, "o");
+    E(11, 11 + b, 7.2, 6.3, C.o, "o");
+    T([6.4, 6.5 + b], [6.5, 3.5 + b], [8.5, 5.5 + b], C.p, "p"); T([14, 5.5 + b], [15.7, 3.5 + b], [15.8, 6.5 + b], C.p, "p");
+    E(15.5, 19 + b, 3, 3.4, C.c, "c"); E(7.5, 13.6 + b, 3.3, 2.4, C.c, "c");
+    L.near.forEach(l => leg(l, false));
+    // шарф как на фото: обмотан вокруг шеи, два конца висят спереди
+    for (let x = 9; x <= 20; x++) { const top = Math.round(13.2 + b + 1.6 * Math.sin((x - 9) / 11 * Math.PI) - (x - 9) * .18); for (let k = 0; k < 3; k++) set(x, top + k, C.r, "r"); }
+    for (let y = 16; y <= 22; y++) { const d = (y - 16) / 6; for (let i = 0; i < 2; i++) { set(11 - Math.round(d * 1.2) + i, y + b, C.r, "r"); set(14 + Math.round(d * .6) + i, y + 1 + b, C.r, "r"); } }
+    for (const x of [9, 10, 11]) set(x, 23 + b, C.rf, "rf"); for (const x of [15, 16]) set(x, 24 + b, C.rf, "rf");
     // контур
-    const g = mk(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (buf[i]) { R(g, buf[i], x, y); continue; } if ((x && buf[i - 1]) || (x < W - 1 && buf[i + 1]) || (y && buf[i - W]) || (y < H - 1 && buf[i + W])) R(g, OUT, x, y); }
-    // шарфик
-    { const RED = "#e0223f", DK = "#a8142e", LT = "#ff5a6e";
-      for (let x = 27; x <= 47; x++) { const y0 = Math.round(hy + 5 + (x - 27) * .45); for (let k = -1; k <= 9; k++) R(g, k < 0 || k > 8 ? OUT : k === 8 || k === 7 ? DK : k === 0 ? LT : RED, x, y0 + k); }
-      for (let i = 0; i < 15; i++) { const x = Math.round(40 + i * .7), y = Math.round(hy + 13 + i * 1.3); for (let k = -1; k <= 8; k++) R(g, k < 0 || k > 7 ? OUT : k >= 6 ? DK : k === 0 ? LT : RED, x + k, y); }
-      const ex = Math.round(40 + 15 * .7), ey = Math.round(hy + 13 + 15 * 1.3); for (let k = 0; k < 8; k += 2) { R(g, RED, ex + k, ey, 1, 3); R(g, OUT, ex + k, ey + 3, 1, 1); } }
+    const IN = (x, y) => y >= 0 && y < GH && x >= 0 && x < GW && G[y][x];
+    const g = mk(GW * S + 2, GH * S + 2);
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (!IN(x, y) && (IN(x - 1, y) || IN(x + 1, y) || IN(x, y - 1) || IN(x, y + 1))) R(g, C.O, x * S + 1, y * S + 1, S, S);
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (IN(x, y)) {
+      let c = G[y][x]; const reg = REG[y][x];
+      if (reg === "o") { if (!IN(x, y - 1)) c = C.L; else if (!IN(x, y + 2) || !IN(x, y + 1)) c = C.D; }
+      if (reg === "far" && !IN(x, y + 1)) c = C.cd;
+      if (reg === "r") { if (!IN(x, y - 1) || REG[y - 1][x] !== "r") c = C.rl; else if (REG[y + 1] && REG[y + 1][x] !== "r") c = C.rd; else if ((x + y) % 4 === 0) c = C.rd; }
+      R(g, c, x * S + 1, y * S + 1, S, S);
+    }
+    const P = (x, y, c, w = 1, h = 1) => R(g, c, x * S + 1, (y + b) * S + 1, w * S, h * S);
+    // полоски
+    for (const x of [10, 12]) P(x, 5, C.s, 1, 2);
+    for (const x of [21, 25, 29]) { P(x, 12, C.s, 1, 3); P(x + 1, 14, C.s); }
+    // мордочка
+    P(4, 12, C.p); P(5, 14, C.k, 2, 1);
+    for (const x of [7, 13]) { P(x, 9, C.k, 2, 2); R(g, "#ffffff", x * S + 1, (9 + b) * S + 1, 2, 2); }
+    P(3, 9, C.L); 
     // конверт в зубах
-    const ex = 9, ey = hy + 7 + (f % 8 > 3 ? 1 : 0); g.drawImage(env, ex, ey);
-    R(g, cream.l, hx - 11, hy + 5, 15, 2); R(g, cream.l, hx - 9, hy + 7, 4, 1); R(g, cream.l, hx - 1, hy + 7, 4, 1); R(g, OUT, hx - 4, hy + 4, 1, 3); R(g, OUT, hx - 9, hy + 8, 4, 1); R(g, OUT, hx - 1, hy + 8, 4, 1); R(g, OUT, hx - 5, hy + 7, 4, 1); R(g, "#fff", hx - 8, hy + 8, 1, 2); R(g, "#fff", hx + 1, hy + 8, 1, 2);
+    ["eeeeeeeee", "espppppse", "epshphspe", "eppphpppe", "epppppppe", "eeeeeeeee"].forEach((row, j) => [...row].forEach((c, i) => R(g, { e: "#2c1247", s: "#e7a9bd", p: "#fff6ef", h: "#ff5c93" }[c], (i - 1) * S + 1, (12 + j + b) * S + 1, S, S)));
     // усы
-    for (const [x, y, w] of [[-20, 3, 6], [-21, 6, 6], [15, 3, 6], [15, 6, 7]]) R(g, "#7a3428", hx + x, hy + y, w, 1);
+    for (const [y, x0, x1] of [[13, -1, 2], [14, -1, 2]]) R(g, "#fff2e2", Math.max(0, x0 * S), (y + b) * S, (x1 - x0) * S, 1);
     frames.push(g.canvas);
   }
+  CAT.W = GW * S + 2; CAT.H = GH * S + 2; CAT.GY = 27 * S + 1; CAT.SX = 24 * S;
   return frames;
 }
 
@@ -606,6 +607,87 @@ function furry(g, x, B) {         // человек в фурсьюте
   // поднятая лапа машет
   R(g, "#3a1530", x - 1, top + 9, 3, 6); R(g, "#7fc8ff", x, top + 10, 1, 4); R(g, "#ffffff", x - 1, top + 8, 3, 2);
 }
+/* ---------- Повестка (первое, «не то» письмо) ---------- */
+function makeSummons() {
+  const w = 114, h = 148, g = mk(w, h), INK = "#26232b", BLUE = "#2d48b8";
+  R(g, "#bdb4a8", 0, 0, w, h); R(g, "#f4f1e8", 1, 1, w - 2, h - 2); R(g, "#e9e4d6", w - 4, 1, 3, h - 2); R(g, "#fbfaf4", 1, 1, w - 2, 2);
+  for (let i = 0; i < 40; i++) R(g, "#ebe6d9", 3 + (i * 37 % 104), 4 + (i * 53 % 122), 1, 1);          // фактура бумаги
+  // герб-звезда
+  const cx = w / 2; for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if (x * x + y * y <= 18) R(g, "#3a5fb0", cx + x, 6 + y);
+  for (const [x, y] of [[0, -3], [-1, -1], [0, -1], [1, -1], [-3, -1], [3, -1], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-1, 1], [1, 1], [-2, 2], [2, 2]]) R(g, "#ffd84a", cx + x, 6 + y);
+  const T = (s, y, x = 5, c = INK) => sign(g, s, x, y, c);
+  const big = (s, y) => { let X = Math.round((w - (s.length * 12 - 2)) / 2); for (const ch of s) { const b = (GL[ch] || "").replace(/ /g, ""); for (let i = 0; i < 25; i++) if (b[i] === "1") R(g, INK, X + i % 5 * 2, y + (i / 5 | 0) * 2, 2, 2); X += 12; } };
+  big("ПОВЕСТКА", 13); T("№ 1309-26", 25, Math.round((w - signW("№ 1309-26")) / 2), "#5a5560");
+  R(g, "#8a8490", 4, 32, w - 8, 1);
+  T("ГРАЖДАНИН", 36); R(g, INK, 4, 49, w - 8, 1);
+  // имя от руки синей ручкой
+  for (let x = 8; x < 70; x++) { const y = 44 + Math.round(Math.sin(x * .7) * 1.6 + Math.sin(x * .23) * 1); R(g, BLUE, x, y, 1, 1); if (x % 9 === 0) R(g, BLUE, x, y - 3, 1, 3); }
+  const L = ["ВАМ НАДЛЕЖИТ", "ЯВИТЬСЯ В ОТДЕЛ", "ПО ДЕЛАМ ОБОРОНЫ", "28.12.2026 К 9:00", "ДЛЯ ОТПРАВКИ", "В ВОЙСКА.", "ПРИ СЕБЕ ИМЕТЬ:", "УДОСТОВЕРЕНИЕ", "ЛИЧНОСТИ.", "НЕЯВКА ВЛЕЧЕТ", "ОТВЕТСТВЕННОСТЬ."];
+  L.forEach((s, i) => T(s, 53 + i * 6.6 | 0));
+  // печать и подпись
+  const sx = 88, sy = 128; for (let a = 0; a < 6.283; a += .04) { R(g, "#4a5fd0", sx + Math.cos(a) * 11, sy + Math.sin(a) * 11); R(g, "#4a5fd0", sx + Math.cos(a) * 8, sy + Math.sin(a) * 8); }
+  for (let a = 0; a < 6.283; a += .5) R(g, "#4a5fd0", sx + Math.cos(a) * 9.5, sy + Math.sin(a) * 9.5, 1, 1); R(g, "#4a5fd0", sx - 3, sy - 1, 7, 1); R(g, "#4a5fd0", sx - 2, sy + 1, 5, 1);
+  for (let x = 12; x < 52; x++) R(g, BLUE, x, 132 + Math.round(Math.sin(x * .45) * 3 * (x < 30 ? 1 : .5)), 1, 1); T("НАЧАЛЬНИК ОТДЕЛА", 140, 5, "#5a5560");
+  return g.canvas;
+}
+
+/* ---------- Фурри: люди в костюмах, идут навстречу коту ---------- */
+function makeFursuit(body, light, hoodie, accent, signText) {
+  const fr = [];
+  for (let f = 0; f < 4; f++) {
+    const W = signText ? 52 : 28, H = 46, g = mk(W, H), G = Array.from({ length: H }, () => Array(W).fill(null));
+    const set = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) G[y][x] = c; };
+    const E = (cx, cy, rx, ry, c) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 <= 1) set(x, y, c); };
+    const Rr = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, c); };
+    const b = f % 2 ? -1 : 0, sw = [0, 2, 0, -2][f], JEANS = "#3d5a9e", JD = "#2c4380";
+    for (let i = 0; i < 9; i++) E(7 - i * .7, 30 - i * .4 + Math.sin(i * .6 + f) * .6, 2.2 - i * .08, 2, i > 6 ? light : body);   // хвост
+    // джинсы и кроссовки (человеческие)
+    Rr(10 - sw, 30 + b, 3, 11 - b - (f === 1 ? 1 : 0), JD); Rr(14 + sw, 30 + b, 3, 11 - b - (f === 3 ? 1 : 0), JEANS);
+    Rr(9 - sw, 41 - (f === 1 ? 1 : 0), 5, 2, "#ffffff"); Rr(14 + sw, 41 - (f === 3 ? 1 : 0), 5, 2, "#ffffff"); Rr(9 - sw, 43 - (f === 1 ? 1 : 0), 5, 1, "#b8b0c8"); Rr(14 + sw, 43 - (f === 3 ? 1 : 0), 5, 1, "#b8b0c8");
+    // худи
+    Rr(9, 17 + b, 10, 14, hoodie); Rr(11, 25 + b, 6, 3, "rgba(0,0,0,0)");
+    // руки в худи и меховые лапы
+    Rr(7, 18 + b + (sw > 0 ? 1 : 0), 2, 9, hoodie); Rr(19, 18 + b + (sw < 0 ? 1 : 0), 2, 9, hoodie); Rr(7, 27 + b + (sw > 0 ? 1 : 0), 2, 3, body); Rr(19, 27 + b + (sw < 0 ? 1 : 0), 2, 3, body);
+    // голова-маска
+    E(14, 10 + b, 6.8, 6.2, body); for (const x0 of [8, 17]) for (let k = 0; k < 6; k++) Rr(x0 + k * .3, 5 - k + b, 4 - k * .6, 1, body);
+    E(17.5, 13 + b, 3.5, 2.6, light);
+    const out = G.map(r => r.slice()); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!G[y][x] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, c]) => G[y + c] && G[y + c][x + a])) out[y][x] = "#2c1238";
+    out.forEach((r, y) => r.forEach((c, x) => { if (c) R(g, c, x, y); }));
+    R(g, "rgba(255,255,255,.35)", 9, 17 + b, 1, 14); R(g, "rgba(30,10,40,.3)", 18, 17 + b, 1, 14); R(g, "#ffffff", 13, 18 + b, 1, 4); R(g, "#ffffff", 15, 18 + b, 1, 3);   // шнурки худи
+    R(g, "rgba(30,10,40,.25)", 11, 25 + b, 6, 3);                                                                                                      // карман
+    R(g, accent, 9, 3 + b, 2, 2); R(g, accent, 18, 3 + b, 2, 2);
+    R(g, "#ffffff", 12, 8 + b, 3, 3); R(g, "#ffffff", 16, 8 + b, 3, 3); R(g, "#2c1238", 13, 9 + b, 2, 2); R(g, "#2c1238", 17, 9 + b, 2, 2); R(g, "#ffffff", 13, 9 + b, 1, 1); R(g, "#ffffff", 17, 9 + b, 1, 1);
+    R(g, "#2c1238", 19, 12 + b, 2, 1); R(g, "#2c1238", 17, 14 + b, 3, 1); R(g, accent, 11, 12 + b, 2, 1);
+    R(g, "#e9e2ee", 10, 16 + b, 8, 1);                                                    // шов: снизу видно, что голова надета
+    if (signText) { const sx = 21, sy = 15 + b; R(g, "#7a4560", sx + 1, sy + 8, 1, 10); R(g, "#2c1238", sx - 1, sy - 1, 30, 11); R(g, "#fff6e8", sx, sy, 28, 9); sign(g, signText, sx + 2, sy + 2, "#e0327f"); }
+    fr.push(g.canvas);
+  }
+  return fr;
+}
+
+/* ---------- Девочка снимает танец в ТикТок ---------- */
+function makeTiktok() {
+  const fr = [];
+  for (let f = 0; f < 4; f++) {
+    const g = mk(44, 36), B = 35, x = 4, skin = "#f6d2bc", hair = "#5a2a1e", top = "#ff5fa8", pants = "#3c3a70";
+    const hip = [0, 1, 0, -1][f], arm = f % 2;
+    R(g, "#2c1838", x + 1 + hip, B - 2, 3, 2); R(g, "#2c1838", x + 6 + hip, B - 2, 3, 2);
+    R(g, pants, x + 2 + hip, B - 11, 2, 9); R(g, pants, x + 6 + hip, B - 11, 2, 9); R(g, pants, x + 2 + hip, B - 13, 6, 3);
+    R(g, top, x + 2, B - 20, 6, 7); R(g, skin, x + 3, B - 14, 4, 1);
+    if (arm) { R(g, skin, x, B - 27, 1, 8); R(g, skin, x + 9, B - 27, 1, 8); R(g, top, x + 1, B - 20, 1, 1); R(g, top, x + 8, B - 20, 1, 1); }
+    else { R(g, skin, x - 1 + (f === 0 ? 0 : 1), B - 20, 2, 1); R(g, skin, x - 2, B - 22, 1, 3); R(g, skin, x + 8, B - 19, 3, 1); R(g, skin, x + 10, B - 19, 1, 4); }
+    R(g, skin, x + 3, B - 26, 5, 5); R(g, hair, x + 2, B - 27, 7, 2); R(g, hair, x + 2, B - 26, 1, 7); R(g, hair, x + 8, B - 26, 1, 5);
+    R(g, hair, x + 7 + (arm ? 1 : 0), B - 29, 3, 3); R(g, "#ff3d9a", x + 6, B - 28, 1, 1);   // пучок с резинкой
+    R(g, "#2b1310", x + 4, B - 24, 1, 1); R(g, "#2b1310", x + 6, B - 24, 1, 1); R(g, "#e0607e", x + 5, B - 22, 1, 1);
+    // штатив с телефоном и кольцевой лампой
+    const tx = 32; for (let i = 0; i < 18; i++) { R(g, "#3a3346", tx - i * .35, B - 18 + i); R(g, "#3a3346", tx + i * .35, B - 18 + i); } R(g, "#3a3346", tx, B - 24, 1, 24);
+    for (let a = 0; a < 6.283; a += .2) R(g, "#fffbe8", tx + Math.cos(a) * 5.5, B - 29 + Math.sin(a) * 5.5, 1, 1);
+    R(g, "#1d1a22", tx - 2, B - 33, 4, 7); R(g, "#8fd8ff", tx - 1, B - 32, 2, 5); if (f < 2) R(g, "#ff2d4a", tx + 3, B - 34, 2, 2);
+    fr.push(g.canvas);
+  }
+  return fr;
+}
+
 function opros(g, x, B) {          // штендер «ОПРОС»
   for (let i = 0; i < 18; i++) { R(g, "#5e3355", x + 2 - i * .12, B - 18 + i); R(g, "#5e3355", x + 31 + i * .12, B - 18 + i); }
   R(g, "#5e3355", x, B - 22, 34, 13); R(g, "#fff6e8", x + 1, B - 21, 32, 11); sign(g, "ОПРОС", x + 3, B - 18, "#c2306b");
@@ -650,7 +732,7 @@ resize(); addEventListener("resize", resize);
 
 /* ---------- Спрайты ---------- */
 const STREET_W = 820, FLOOR = 66;
-const A = { cat: makeCat(), mount: makeMountains(400, 120), sky: makeSkyline(480, 175), street: makeStreet(STREET_W, 160), props: makeProps(STREET_W, 90), front: makeFront(420, 30) };
+const A = { tiktok: makeTiktok(), furA: makeFursuit("#7fc8ff", "#ffffff", "#2b2438", "#ff8cc4", "ОБНИМУ"), furB: makeFursuit("#ffa8d0", "#fff0f6", "#8a5cd0", "#ff5f9e"), cat: makeCat(), mount: makeMountains(400, 120), sky: makeSkyline(480, 175), street: makeStreet(STREET_W, 160), props: makeProps(STREET_W, 90), front: makeFront(420, 30) };
 A.clouds = [[1, 92, 44], [2, 120, 58], [3, 64, 28], [4, 150, 70], [5, 78, 34], [6, 104, 40]].map(([s, w, h]) => makeCloud(s * 13, w, h));
 A.banks = [
   makeBank(41, 300, 260, ["#ffc3cf", "#ffb0c2", "#fb9db6", "#f58cab"], ["#d8a3ea", "#c48ce0", "#b179d4", "#9f69c6"], 22),
@@ -672,7 +754,7 @@ function makeLetter(MESSAGE, withHeart) {
     HEART.forEach((row, j) => [...row].forEach((v, i) => { if (v === "1") R(g, j === 0 || (i === 1 && j === 1) ? "#ffb3cf" : "#ff3d78", w / 2 - 7 + i * 2, hy + j * 2, 2, 2); })); }
   return g.canvas;
 }
-const letters = () => { BIG.letter = makeLetter(LETTER_1); BIG.letter2 = makeLetter(LETTER_2, true); };
+const letters = () => { BIG.letter = makeSummons(); BIG.letter2 = makeLetter(LETTER_2, true); };
 document.fonts.load("8px Press", "Салам").then(letters).catch(letters);
 
 /* ---------- Небо ---------- */
@@ -728,9 +810,14 @@ function sceneStreet(t) {
   for (let k = -1; k < 2; k++) { const bx = Math.floor(mod(px, STREET_W)) + k * STREET_W + 112, by = top - 84 + 87 - 14; if (bx < -20 || bx > VW + 20) continue;
     for (let i = 0; i < 3; i++) { const q = mod(t * .6 + i / 3, 1), zx = bx + q * 10 + Math.sin(q * 6) * 2, zy = by - q * 22, s = q < .5 ? 3 : 4; ctx.globalAlpha = q < .8 ? 1 : (1 - q) * 5;
       R(ctx, "#fff6ff", zx, zy, s, 1); R(ctx, "#fff6ff", zx, zy + s - 1, s, 1); for (let j = 1; j < s - 1; j++) R(ctx, "#fff6ff", zx + s - 1 - j, zy + j); } ctx.globalAlpha = 1; }
+  // девочка снимает тикток
+  { const tx = Math.floor(mod(px, STREET_W)) - STREET_W + 572; for (let k = 0; k < 3; k++) { const X = tx + k * STREET_W; if (X > -50 && X < VW + 10) ctx.drawImage(A.tiktok[Math.floor(t * 4) % 4], X, top - 84 + 87 - 35); } }
+  // фурри идут навстречу коту
+  { const per = VW + 260, base = mod(t * (SPEED * .78 + 13) + 40, per) - 120, fr = Math.floor(t * 6) % 4, fy = top - 84 + 87 - 45;
+    ctx.drawImage(A.furA[fr], Math.round(base), fy); ctx.drawImage(A.furB[(fr + 1) % 4], Math.round(base - 30), fy + 1); }
   // кот
   const fr = Math.floor(t * 7) % 4, cx = Math.round(VW / 2 - 50), gy = top + 27, im = A.cat[fr];
-  for (let y = -3; y <= 3; y++) { const q = Math.sqrt(1 - y * y / 11) * 38 | 0; for (let x = -q; x <= q; x++) if ((x + y) & 1 || Math.abs(x) < q - 5 && Math.abs(y) < 2) R(ctx, "#8b4a80", cx + 60 + x, gy + y); }
+  for (let y = -3; y <= 3; y++) { const q = Math.sqrt(1 - y * y / 11) * 40 | 0; for (let x = -q; x <= q; x++) if ((x + y) & 1 || Math.abs(x) < q - 5 && Math.abs(y) < 2) R(ctx, "#8b4a80", cx + CAT.SX + x, gy + y); }
   ctx.drawImage(im, cx, gy - CAT.GY);
   loopDraw(A.front, sc * 1.4, VH - 27);
   // снег
@@ -772,7 +859,7 @@ function drawParts(k) {
 
 /* ---------- Конверт ---------- */
 const E = { y: 0, taps: 0, shake: 0, amp: 0, open: -1 };
-const SEQ = { oops: .85, crumple: 1.05, throwAt: 1.17, fly: .22, letter2: 1.45, oopsOff: 2.9, choice: 2.6 };
+const SEQ = { oops: 1.0, crumple: 1.6, throwAt: 1.72, fly: .22, letter2: 2.0, oopsOff: 3.4, choice: 3.15 };
 function paperBall(x, y, rot) {
   const B = ["..XXXX..", ".XooaoX.", "XoaoooaX", "XooaoooX", "XoooaooX", "XaoooaoX", ".XoaooX.", "..XXXX.."];
   B.forEach((r, j) => [...r].forEach((c, i) => { if (c === ".") return; const [X, Y] = [[i, j], [7 - j, i], [7 - i, 7 - j], [j, 7 - i]][rot]; R(ctx, c === "X" ? "#3a1530" : c === "a" ? "#d9b8c8" : "#fffaf6", x - 8 + X * 2, y - 8 + Y * 2, 2, 2); }));
@@ -792,13 +879,13 @@ function envelope(t, rise, dt) {
     const s = Math.round((1 - 2 * smooth(op / .55)) * 8) / 8, lx = x + (W - 114 >> 1);
     const inLetter = (im, up) => { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, y + H - 6); ctx.clip(); ctx.drawImage(im, lx, y + 9 - up); ctx.restore(); };
     D(BIG.back); if (s <= 0) drawFlap(ctx, x, y, BIG.w, BIG.tip, s || -.05, BIG.px);
-    if (op > .4 && op < SEQ.crumple && BIG.letter) inLetter(BIG.letter, Math.round(back((op - .4) / .4) * 60 / 3) * 3);
+    if (op > .4 && op < SEQ.crumple && BIG.letter) inLetter(BIG.letter, Math.round(back((op - .4) / .4) * 90 / 3) * 3);
     if (op > SEQ.letter2 && BIG.letter2) inLetter(BIG.letter2, Math.round(back((op - SEQ.letter2) / .9) * 96 / 3) * 3);
     D(BIG.front); if (s > 0) drawFlap(ctx, x, y, BIG.w, BIG.tip, s, BIG.px);
     // скомкать первое письмо и выкинуть
-    const cx = x + W / 2, cy = y + 9 - 60 + 40;
+    const cx = x + W / 2, cy = y + 9 - 90 + 50;
     if (op >= SEQ.crumple && op < SEQ.throwAt && BIG.letter) {
-      const k = 1 - .82 * smooth((op - SEQ.crumple) / (SEQ.throwAt - SEQ.crumple)), w = Math.max(6, Math.round(114 * k)), h = Math.max(6, Math.round(106 * k * (1 - .15 * Math.sin(op * 40))));
+      const k = 1 - .82 * smooth((op - SEQ.crumple) / (SEQ.throwAt - SEQ.crumple)), w = Math.max(6, Math.round(BIG.letter.width * k)), h = Math.max(6, Math.round(BIG.letter.height * k * (1 - .15 * Math.sin(op * 40))));
       ctx.drawImage(BIG.letter, Math.round(cx - w / 2), Math.round(cy - h / 2), w, h);
       const r = rng(Math.floor(op * 30)); for (let i = 0; i < 14; i++) R(ctx, r() < .5 ? "#d9b8c8" : "#b896aa", cx - w / 2 + r() * w, cy - h / 2 + r() * h, 1 + r() * 4, 1);
     }
@@ -818,7 +905,7 @@ $("env").addEventListener("click", () => {
   if (!ready || E.taps >= TAPS_TO_OPEN) return;
   E.taps++; $("hint").classList.remove("on"); const last = E.taps === TAPS_TO_OPEN, [x, y, w, h] = E.box;
   buzz(last ? "heavy" : "medium"); E.shake = .42; E.amp = 3 + E.taps * 2; sparkles(24 + E.taps * 16, x + w / 2, y + h / 2);
-  if (last) setTimeout(() => { E.open = 0; $("env").setAttribute("aria-label", LETTER_1.join(" ")); buzz("success"); const [a, b, c] = E.box;
+  if (last) setTimeout(() => { E.open = 0; $("env").setAttribute("aria-label", "повестка"); buzz("success"); const [a, b, c] = E.box;
     for (let i = 0; i < 26; i++) { const q = rand(0, 6.283), v = rand(1, 4); parts.push({ star: 1, x: a + c / 2, y: b + 42, vx: Math.cos(q) * v, vy: Math.sin(q) * v - 1, g: .04, dr: .95, c: pick(PINKS), l: 0, m: rand(40, 90), z: 1, p: 0 }); } }, 300);
 });
 
