@@ -508,59 +508,59 @@ function drawFlap(g, ox, oy, w, tip, s, px) {
 }
 function makeSmallEnv() { const w = 27, h = 18, g = mk(w, h); g.drawImage(envFront(w, h, 10), 0, 0); drawFlap(g, 0, 0, w, 10, 1, 1); g.clearRect(0, 0, 1, 1); g.clearRect(w - 1, 0, 1, 1); heart(g, 13, 9, false); return g.canvas; }
 
-/* ---------- Кот: простой пиксельный, 4 кадра шага ---------- */
-const CAT_BODY = [
-  ".....o....o...................",
-  "....oqo..oqo...............oo.",
-  "....ooooooooo..............odo",
-  "....ooooooooo...............od",
-  "....oyoooooyoo..............od",
-  "....oommnmmood..............od",
-  "....oommmmmoood............od.",
-  "....oooooooood.............od.",
-  "......oooooooooooooooooooooo..",
-  "......lllooooddooddooddooooo..",
-  "......llllooooooooooooooooo...",
-  "......lllloooooooooooooooood..",
-  ".......llooooooooooooooooood..",
-  ".......ooooooooooooooooooodd..",
-];
-const CAT = { S: 3, C: 30, ROWS: 19, GY: 0, N: 4 };
+/* ---------- Кот: исходный рисунок, 4 кадра шага «тыц-тыц» ---------- */
+const CAT = { W: 112, H: 78, GY: 72, N: 4 };
 function makeCat() {
-  const { S, C, ROWS, N } = CAT, frames = [];
-  const COL = { o: "#ee8a3c", d: "#b8582a", l: "#ffbf6a", k: "#2b1310", f: "#c96a30", p: "#fff6ef", h: "#ff5c93", e: "#2c1247", s: "#e7a9bd", O: "#4a1d24", y: "#a6d65a", q: "#f48aa0", m: "#ffe6c4", n: "#e8708a" };
-  // лапы: [x, поднята ли], ближние светлые, дальние темные; кадры 1 и 3 — шаг с подпрыгиванием
-  const LEGS = [
-    { b: 0, far: [[9, 0], [21, 0]], near: [[12, 0], [24, 0]] },
-    { b: -1, far: [[13, 0], [19, 1]], near: [[8, 1], [25, 0]] },
-    { b: 0, far: [[9, 0], [21, 0]], near: [[12, 0], [24, 0]] },
-    { b: -1, far: [[7, 1], [25, 0]], near: [[13, 0], [19, 1]] }];
+  const { W, H, GY, N } = CAT, frames = [], env = makeSmallEnv();
+  const orange = { l: "#ffb566", m: "#f08a3c", d: "#cc6330" }, far = { l: "#c8643a", m: "#b35331", d: "#8f3d2e" }, cream = { l: "#fff0cf", m: "#ffd79a", d: "#f0ae6a" }, dark = "#9c4427", OUT = "#47183a";
   for (let f = 0; f < N; f++) {
-    const grid = Array.from({ length: ROWS }, () => Array(C).fill(".")), L = LEGS[f], top = 1 + L.b;
-    const G = ROWS - 1, leg = ([x, up], c) => { for (let y = top + 13; y <= G - up; y++) for (let i = 0; i < 2; i++) grid[y][x + i] = c; };
-    L.far.forEach(l => leg(l, "f"));
-    CAT_BODY.forEach((row, y) => [...row].forEach((c, x) => { if (c !== ".") grid[y + top][x] = c; }));
-    L.near.forEach(l => leg(l, "o"));
+    const buf = new Array(W * H).fill(null), ph = (f + .25) / N, TAU = Math.PI * 2;
+    const M = () => new Uint8Array(W * H);
+    const set = (m, x, y) => { if (x >= 0 && y >= 0 && x < W && y < H) m[y * W + x] = 1; };
+    const ell = (m, cx, cy, a, b, p = 2) => { for (let y = Math.floor(cy - b); y <= cy + b; y++) for (let x = Math.floor(cx - a); x <= cx + a; x++) if (Math.pow(Math.abs((x + .5 - cx) / a), p) + Math.pow(Math.abs((y + .5 - cy) / b), p) <= 1) set(m, x, y); };
+    const cap = (m, x1, y1, x2, y2, r1, r2) => { const n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) * 2) + 1; for (let i = 0; i <= n; i++) { const t = i / n; ell(m, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, r1 + (r2 - r1) * t, r1 + (r2 - r1) * t); } };
+    const tri = (m, a, b, c) => { const s = (p, q, x, y) => (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x + .5, Y = y + .5, u = s(a, b, X, Y), v = s(b, c, X, Y), w = s(c, a, X, Y); if ((u >= 0 && v >= 0 && w >= 0) || (u <= 0 && v <= 0 && w <= 0)) m[y * W + x] = 1; } };
+    const put = (m, P, paint) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!m[i]) continue; const up = y && m[i - W], dn = m[i + W], d2 = m[i + 2 * W], rt = m[i + 1];
+      let c = !up ? P.l : (!dn || !rt || (!d2 && (x + y) % 2)) ? P.d : P.m; if (paint) c = paint(x, y, c, up, dn) || c; buf[i] = c; } };
+    const bob = Math.round(Math.sin(ph * TAU * 2) * 1), hb = Math.round(Math.sin(ph * TAU * 2 - .9) * 1);
+    // лапы: опора 62% цикла, перенос 38%
+    const foot = q => { q = mod(q, 1); if (q < .62) return [-10 + q / .62 * 20, 0]; const t = (q - .62) / .38, e = smooth(t); return [10 - 20 * e, -Math.sin(t * Math.PI) * 6.5]; };
+    const joint = (ax, ay, bx, by, l1, l2, dir) => { const dx = bx - ax, dy = by - ay, D = Math.min(Math.hypot(dx, dy), l1 + l2 - .05), a = Math.atan2(dy, dx), k = Math.acos(clamp((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1)); return [ax + Math.cos(a + dir * k) * l1, ay + Math.sin(a + dir * k) * l1]; };
+    const leg = (hind, q, P, ox, oy) => {
+      const [fx, fy] = foot(q), lift = -fy / 6.5, m = M();
+      if (hind) { const hx = 78 + ox, hy = 44 + bob + oy, px = 79 + ox + fx, py = GY - 2.5 + fy + oy, kx = px + 4 + lift, ky = py - 8, K = joint(hx, hy, kx, ky, 10, 11, 1);
+        cap(m, hx, hy, K[0], K[1], 8, 4.6); cap(m, K[0], K[1], kx, ky, 4.4, 2.5); cap(m, kx, ky, px + .5, py, 2.5, 2.4); ell(m, px - 1.4, py + .3, 4, 2.4); }
+      else { const hx = 45 + ox, hy = 45 + bob + oy, px = 43 + ox + fx, py = GY - 2.5 + fy + oy, kx = px + 1 + lift * 2.5, ky = py - 7, K = joint(hx, hy, kx, ky, 11, 11, -1);
+        cap(m, hx, hy, K[0], K[1], 6, 3.6); cap(m, K[0], K[1], kx, ky, 3.5, 2.6); cap(m, kx, ky, px, py, 2.6, 2.4); ell(m, px - 1.4, py + .3, 4, 2.4); }
+      const paw = GY - 5 + fy + oy; put(m, P, (x, y, c) => y >= paw ? (P === far ? (c === P.d ? "#b98a78" : "#dcb096") : (c === orange.d ? cream.d : cream.l)) : ((y | 0) === Math.round(paw - 5) || (y | 0) === Math.round(paw - 9)) ? (P === far ? far.d : dark) : null);
+    };
+    leg(true, ph + .5, far, 5, -2); leg(false, ph + .75, far, 5, -2);
+    // хвост
+    { const s = Math.sin(ph * TAU) * 3, s2 = Math.sin(ph * TAU - 1.1) * 4, m = M(), P = [[83, 37 + bob], [95, 38 + bob], [101 + s * .5, 24], [97 + s2, 9]], pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40, u = 1 - t; const x = u * u * u * P[0][0] + 3 * u * u * t * P[1][0] + 3 * u * t * t * P[2][0] + t * t * t * P[3][0], y = u * u * u * P[0][1] + 3 * u * u * t * P[1][1] + 3 * u * t * t * P[2][1] + t * t * t * P[3][1]; pts.push([x, y, t]); ell(m, x, y, 3.4 - t * .5, 3.4 - t * .5); }
+      put(m, orange, (x, y) => { let b = 1e9, T = 0; for (const p of pts) { const q = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (q < b) { b = q; T = p[2]; } } return T > .88 ? cream.l : (T * 9 % 2 > 1.25) ? dark : null; }); }
+    // корпус
+    { const m = M(); ell(m, 46, 41 + bob, 13, 11.5); ell(m, 76, 41 + bob, 12, 11.5); for (let x = 46; x <= 76; x++) { const t = (x - 46) / 30, sag = Math.sin(t * Math.PI); for (let y = Math.round(29.8 + bob + sag * 1.4); y <= 51.5 + bob - sag * 1; y++) set(m, x, y); } cap(m, 43, 38 + bob, 30, 29 + hb, 9, 9);
+      put(m, orange, (x, y, c, up) => { if (y > 47 + bob && x > 40) return (x + y) % 2 || y > 48 + bob ? cream.d : null; for (const [sx, L] of [[52, 9], [59, 11], [66, 11], [73, 12], [80, 11]]) { const t = y - 29 - bob; if (t >= 0 && t < L && Math.abs(x - (sx + Math.sin(t * .35) * 2)) < (t < L * .6 ? 1.4 : .8)) return dark; } return null; });
+      const c = M(); ell(c, 37, 44 + bob, 6.5, 8); put(c, cream); }
+    leg(true, ph, orange, 0, 0); leg(false, ph + .25, orange, 0, 0);
+    // уши
+    const hx = 26, hy = 23 + hb;
+    { const m = M(); tri(m, [hx - 13, hy - 5], [hx - 11, hy - 18], [hx - 1, hy - 9]); tri(m, [hx + 13, hy - 4], [hx + 12, hy - 18], [hx + 1, hy - 9]); put(m, orange); const k = M(); tri(k, [hx - 10, hy - 7], [hx - 9.5, hy - 14], [hx - 4, hy - 9]); tri(k, [hx + 10, hy - 7], [hx + 10, hy - 14], [hx + 4, hy - 9]); put(k, { l: "#ff9aa8", m: "#f47c95", d: "#c9566f" }); }
+    // голова
+    { const m = M(); ell(m, hx, hy, 15, 12, 2.7); put(m, orange, (x, y) => { const X = x - hx, Y = y - hy; if (Y < -5 && (Math.abs(X) <= 1 || (Math.abs(Math.abs(X) - 5) <= 0 && Y < -6))) return dark; if (X > 11 && (Y === 0 || Y === 4)) return dark; if (X < -12 && (Y === 0 || Y === 4)) return dark; return null; });
+      const z = M(); ell(z, hx - 7, hy + 6, 6, 4.4); ell(z, hx + 1, hy + 6, 6, 4.4); put(z, { l: cream.l, m: cream.l, d: cream.m });
+      const p = (c, x, y, w = 1, h = 1) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) buf[(hy + y + j) * W + hx + x + i] = c; };
+      const blink = f === 13; for (const X of [-11, 4]) { if (blink) { p(OUT, X, 0, 4, 1); } else { p(OUT, X, -3, 4, 5); p("#6a3550", X + 1, 0, 2, 2); p("#fff", X, -3, 2, 2); p("#ffd0e0", X + 3, 1); } }
+      p("#e8527e", -5, 2, 4, 1); p("#e8527e", -4, 3, 2, 1); p("#ff9ab0", -5, 2); p("#ff9a8a", -13, 3, 3, 2); p("#ff9a8a", 7, 3, 3, 2); }
+    // контур
+    const g = mk(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (buf[i]) { R(g, buf[i], x, y); continue; } if ((x && buf[i - 1]) || (x < W - 1 && buf[i + 1]) || (y && buf[i - W]) || (y < H - 1 && buf[i + W])) R(g, OUT, x, y); }
     // конверт в зубах
-    ["eeeeeeeee", "espppppse", "epshphspe", "eppphpppe", "epppppppe", "eeeeeeeee"].forEach((row, y) => [...row].forEach((c, x) => { grid[y + 7 + top][x + 3] = c; }));
-    const g = mk(C * S + 2, ROWS * S + 2);
-    const filled = (x, y) => y >= 0 && y < ROWS && x >= 0 && x < C && grid[y][x] !== ".";
-    // контур на 1 экранный пиксель
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < C; x++) if (filled(x, y)) R(g, COL.O, x * S, y * S, S + 2, S + 2);
-    const SH = { o: ["#ffaa5c", "#d26f2e"], l: ["#ffd88f", "#e89a4a"], f: ["#d8783a", "#a9552a"], d: ["#c96a34", "#9c4524"] };
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < C; x++) if (filled(x, y)) {
-      const c = grid[y][x], X = x * S + 1, Y = y * S + 1, sh = SH[c];
-      if (c === "y") { R(g, "#a6d65a", X, Y, S, S); R(g, "#1a0c0a", X + 1, Y, 1, S); R(g, "#ffffff", X + 2, Y, 1, 1); continue; }
-      let col = COL[c];
-      if (sh) { if (!filled(x, y - 1)) col = sh[0]; else if (!filled(x, y + 1) || (x > 6 && y >= top + 11 && y <= top + 13 && c !== "d")) col = sh[1]; }
-      R(g, col, X, Y, S, S);
-      if (sh && c === "o" && filled(x, y - 1) && filled(x, y + 1) && (x + y) % 5 === 0) R(g, sh[0], X + 1, Y + 1, 1, 1);   // шерстинки
-    }
-    // тонкие усы
-    const wy = (5 + top) * S + 2; for (const [x0, x1] of [[4 * S - 7, 4 * S + 3], [13 * S, 13 * S + 9]]) { R(g, "#fff2e2", x0, wy, x1 - x0, 1); R(g, "#fff2e2", x0 + (x0 < 20 ? 1 : 0), wy + 3, x1 - x0 - 1, 1); }
+    const ex = 9, ey = hy + 7 + (f % 8 > 3 ? 1 : 0); g.drawImage(env, ex, ey);
+    R(g, cream.l, hx - 11, hy + 5, 15, 2); R(g, cream.l, hx - 9, hy + 7, 4, 1); R(g, cream.l, hx - 1, hy + 7, 4, 1); R(g, OUT, hx - 4, hy + 4, 1, 3); R(g, OUT, hx - 9, hy + 8, 4, 1); R(g, OUT, hx - 1, hy + 8, 4, 1); R(g, OUT, hx - 5, hy + 7, 4, 1); R(g, "#fff", hx - 8, hy + 8, 1, 2); R(g, "#fff", hx + 1, hy + 8, 1, 2);
+    // усы
+    for (const [x, y, w] of [[-20, 3, 6], [-21, 6, 6], [15, 3, 6], [15, 6, 7]]) R(g, "#7a3428", hx + x, hy + y, w, 1);
     frames.push(g.canvas);
   }
-  CAT.W = C * S + 2; CAT.H = ROWS * S + 2; CAT.GY = CAT.H - 1;
   return frames;
 }
 
@@ -706,8 +706,8 @@ function sceneStreet(t) {
     for (let i = 0; i < 3; i++) { const q = mod(t * .6 + i / 3, 1), zx = bx + q * 10 + Math.sin(q * 6) * 2, zy = by - q * 22, s = q < .5 ? 3 : 4; ctx.globalAlpha = q < .8 ? 1 : (1 - q) * 5;
       R(ctx, "#fff6ff", zx, zy, s, 1); R(ctx, "#fff6ff", zx, zy + s - 1, s, 1); for (let j = 1; j < s - 1; j++) R(ctx, "#fff6ff", zx + s - 1 - j, zy + j); } ctx.globalAlpha = 1; }
   // кот
-  const fr = Math.floor(t * 7) % 4, cx = Math.round(VW / 2 - CAT.W / 2), gy = top + 27, im = A.cat[fr];
-  for (let y = -2; y <= 2; y++) { const q = Math.sqrt(1 - y * y / 6) * 30 | 0; for (let x = -q; x <= q; x++) if ((x + y) & 1 || Math.abs(x) < q - 5 && Math.abs(y) < 2) R(ctx, "#8b4a80", cx + 52 + x, gy + y); }
+  const fr = Math.floor(t * 7) % 4, cx = Math.round(VW / 2 - 50), gy = top + 27, im = A.cat[fr];
+  for (let y = -3; y <= 3; y++) { const q = Math.sqrt(1 - y * y / 11) * 38 | 0; for (let x = -q; x <= q; x++) if ((x + y) & 1 || Math.abs(x) < q - 5 && Math.abs(y) < 2) R(ctx, "#8b4a80", cx + 60 + x, gy + y); }
   ctx.drawImage(im, cx, gy - CAT.GY);
   loopDraw(A.front, sc * 1.4, VH - 27);
   // лепестки
