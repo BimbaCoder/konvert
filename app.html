@@ -1111,7 +1111,7 @@ requestAnimationFrame(n => { prev = n; loop(n); });
 /* ===================== МЕНЮ ГАЗА ===================== */
 const ST_KEY = "konvert_gaz_v1";
 let GZ = { people: [], custom: "", date: null, place: null, placeCustom: "", ticket: false, no: 0 };
-try { Object.assign(GZ, JSON.parse(localStorage.getItem(ST_KEY) || "{}")); } catch (e) {}
+try { localStorage.removeItem(ST_KEY); } catch (e) {}  // настройки сбрасываются при каждом открытии
 const saveGZ = () => { try { localStorage.setItem(ST_KEY, JSON.stringify(GZ)); } catch (e) {} };
 if (!GZ.no) { GZ.no = 1 + Math.floor(Math.random() * 9998); }
 
