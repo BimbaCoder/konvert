@@ -40,7 +40,7 @@ const TICKET_NO = "LD1309";
 const NOBODY = "вдвоем";               // если участники не выбраны
 const TICKET_FOOT = "возврату не подлежит";
 const TIMER_TEXT = "ваш хуй будет отрезан через";
-const TIMER_SECONDS = 10;
+const TIMER_SECONDS = 5;
 const TIMER_NOTE = "верните Диме телефон";
 /* ============================================================ */
 
@@ -476,7 +476,7 @@ function fountain(g, x, B) {
 function umbrella(g, x, B, a) { R(g, "#5e3355", x, B - 34, 1, 34); for (let k = 0; k < 9; k++) { const w = 4 + k * 2; for (let i = -w; i <= w; i++) R(g, mod(Math.floor((i / w) * 3 + 9), 2) ? a : "#fff3ec", x + i, B - 36 + k); } R(g, "#8a5266", x - 9, B - 12, 19, 2); R(g, "#5e3355", x - 14, B - 8, 5, 8); R(g, "#5e3355", x - 14, B - 15, 1, 8); R(g, "#5e3355", x + 11, B - 8, 5, 8); R(g, "#5e3355", x + 15, B - 15, 1, 8); R(g, "#fff", x - 4, B - 15, 3, 3); }
 function makeProps(w, h) {
   const g = mk(w, h), r = rng(31), B = h - 3;
-  tree(g, 122, B, 1, "bloom", r); lamp(g, 30, B); bench(g, 88, B); bomzh(g, 88, B); fountain(g, 206, B); lamp(g, 150, B); lamp(g, 268, B);
+  tree(g, 122, B, 1, "bloom", r); lamp(g, 30, B); bench(g, 88, B); bomzh(g, 88, B); fountain(g, 206, B); lamp(g, 150, B); babushka(g, 238, B);
   umbrella(g, 306, B, "#e0527f"); umbrella(g, 350, B, "#e0527f"); tree(g, 390, B, 1, "apple", r);
   easel(g, 428, B, 0); easel(g, 452, B, 1); easel(g, 476, B, 2); lamp(g, 536, B); tree(g, 502, B, 1, "bloom", r);
   lamp(g, 700, B); redbullCar(g, 718, B); promoter(g, 703, B, false); promoter(g, 781, B, true); tree(g, 787, B, 1, "apple", r);
@@ -489,7 +489,7 @@ function makeProps(w, h) {
   person(g, 160, B, { shirt: "#2b4a2b", pants: "#24202c", board: true, flip: true, hair: "#5aff7a", mohawk: "#5aff7a", studs: true, skin: "#f0c8b0" });
   // сугробы
   const drift = (x, w, h) => { for (let i = 0; i < w; i++) { const t = i / (w - 1), H = Math.round(h * Math.pow(Math.sin(t * Math.PI), .6) + Math.sin(i * .9) * .6); if (H <= 0) continue; R(g, "#c9b6d6", x + i, B - H + 1, 1, H); R(g, "#fff8fc", x + i, B - H, 1, Math.max(1, H - 2)); R(g, "#ffffff", x + i, B - H, 1, 1); if (t > .55) R(g, "#eadcf0", x + i, B - H + 2, 1, Math.max(0, H - 4)); } };
-  for (const [x, w, h] of [[0, 40, 12], [60, 26, 9], [108, 44, 15], [236, 34, 11], [278, 26, 9], [366, 40, 14], [480, 30, 10], [516, 36, 12], [596, 26, 9], [662, 18, 8], [800, 18, 8]]) drift(x, w, h);
+  for (const [x, w, h] of [[0, 40, 12], [60, 26, 9], [108, 44, 15], [278, 26, 9], [366, 40, 14], [480, 30, 10], [516, 36, 12], [596, 26, 9], [662, 18, 8], [800, 18, 8]]) drift(x, w, h);
   return g.canvas;
 }
 /* тюльпаны на переднем плане */
@@ -757,6 +757,52 @@ function promoter(g, x, B, flip) {
   const hx = flip ? x - 4 : x + 9; R(g, "#c8ccd8", hx, B - 18, 3, 1); for (let i = 0; i < 2; i++) { R(g, "#1d3a8f", hx + i * 2, B - 21, 1, 3); R(g, "#d8dce6", hx + i * 2, B - 22, 1, 1); }  // поднос с банками
 }
 
+/* ---------- Аниме-косплееры ---------- */
+function makeCosplayer(o) {
+  const fr = [];
+  for (let f = 0; f < 4; f++) {
+    const W = 24, H = 38, g = mk(W, H), G = Array.from({ length: H }, () => Array(W).fill(null)), B = 37, x = 8;
+    const P = (X, Y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = Math.round(X + i), b = Math.round(Y + j); if (a >= 0 && b >= 0 && a < W && b < H) G[b][a] = c; } };
+    const b = f % 2 ? -1 : 0, sw = [0, 1, 0, -1][f];   // идут влево
+    if (o.sword) { for (let i = 0; i < 16; i++) P(x + 9 - i * .45, B - 30 + i, 1, 1, "#d8dce6"); P(x + 8, B - 30, 2, 2, "#5a3a2a"); }
+    if (o.tails) { for (let i = 0; i < 12; i++) { P(x - 2 - Math.sin(i * .3) * 2, B - 30 + i + b, 2, 1, o.hair); P(x + 9 + Math.sin(i * .3) * 2, B - 30 + i + b, 2, 1, o.hair); } }
+    P(x + 1 - sw, B - 10 + b, 2, 8 - b, o.legs); P(x + 5 + sw, B - 10 + b, 2, 8 - b, o.legs);
+    P(x + 0 - sw, B - 2, 3, 2, o.shoes); P(x + 5 + sw, B - 2, 3, 2, o.shoes);
+    if (o.skirt) P(x - 1, B - 13 + b, 10, 4, o.skirt);
+    P(x, B - 21 + b, 8, 9, o.top); if (o.collar) { P(x, B - 21 + b, 8, 2, o.collar); P(x + 3, B - 19 + b, 2, 2, "#e8303a"); }
+    if (o.apron) { P(x + 1, B - 18 + b, 6, 8, "#ffffff"); P(x + 2, B - 21 + b, 4, 1, "#ffffff"); }
+    P(x - 1, B - 20 + b + (sw > 0 ? 1 : 0), 1, 7, o.top); P(x + 8, B - 20 + b + (sw < 0 ? 1 : 0), 1, 7, o.top); P(x - 1, B - 13 + b, 1, 1, "#f6d6c0"); P(x + 8, B - 13 + b, 1, 1, "#f6d6c0");
+    P(x + 1, B - 29 + b, 6, 7, "#f6d6c0");
+    // волосы
+    P(x, B - 31 + b, 8, 3, o.hair); P(x, B - 28 + b, 1, o.longHair ? 9 : 4, o.hair); P(x + 7, B - 28 + b, 1, o.longHair ? 9 : 4, o.hair); P(x + 1, B - 28 + b, 3, 1, o.hair);
+    if (o.spiky) for (let i = 0; i < 4; i++) P(x + i * 2, B - 33 - (i % 2) + b, 2, 2, o.hair);
+    if (o.ears) { P(x, B - 33 + b, 2, 2, o.hair); P(x + 6, B - 33 + b, 2, 2, o.hair); P(x + 1, B - 32 + b, 1, 1, "#ffb3cf"); P(x + 6, B - 32 + b, 1, 1, "#ffb3cf"); }
+    const out = G.map(r => r.slice()); for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) if (!G[y][X] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, c]) => G[y + c] && G[y + c][X + a])) out[y][X] = "#2c1238";
+    out.forEach((r, y) => r.forEach((c, X) => { if (c) R(g, c, X, y); }));
+    // большие анимешные глаза, смотрят влево
+    R(g, o.eyes, x + 1, B - 26 + b, 2, 3); R(g, o.eyes, x + 4, B - 26 + b, 2, 3); R(g, "#ffffff", x + 1, B - 26 + b, 1, 1); R(g, "#ffffff", x + 4, B - 26 + b, 1, 1); R(g, "#ff9ec6", x + 1, B - 23 + b, 1, 1); R(g, "#ff9ec6", x + 6, B - 23 + b, 1, 1);
+    fr.push(g.canvas);
+  }
+  return fr;
+}
+/* ---------- Бабушка с цветами ---------- */
+function babushka(g, x, B) {
+  R(g, "#6b4a3a", x + 1, B - 9, 12, 2); R(g, "#4a3028", x + 2, B - 7, 2, 7); R(g, "#4a3028", x + 10, B - 7, 2, 7);            // табуретка
+  R(g, "#5a4a6a", x + 2, B - 12, 10, 4); R(g, "#2c1838", x + 1, B - 3, 4, 3); R(g, "#2c1838", x + 8, B - 3, 4, 3); R(g, "#4a3a58", x + 3, B - 8, 3, 6); R(g, "#4a3a58", x + 8, B - 8, 3, 6);   // ноги, валенки
+  R(g, "#7a3a4a", x + 2, B - 22, 10, 11); R(g, "#9a4a5a", x + 2, B - 22, 1, 11); R(g, "#7a3a4a", x + 1, B - 19, 1, 6); R(g, "#7a3a4a", x + 12, B - 19, 1, 6);   // пальто
+  R(g, "#f2c6a6", x + 4, B - 27, 6, 5); R(g, "#2b1310", x + 5, B - 25, 1, 1); R(g, "#2b1310", x + 8, B - 25, 1, 1); R(g, "#d89a86", x + 6, B - 23, 2, 1);
+  R(g, "#d8304a", x + 3, B - 29, 8, 3); R(g, "#d8304a", x + 3, B - 26, 1, 4); R(g, "#d8304a", x + 10, B - 26, 1, 4); R(g, "#d8304a", x + 5, B - 22, 4, 2);       // платок
+  for (const [a, c] of [[4, "#ffd84a"], [7, "#ffffff"], [9, "#3aa070"]]) R(g, c, x + a, B - 28, 1, 1);
+  R(g, "#f2c6a6", x + 2, B - 15, 2, 2);                                                                                       // рука с букетом
+  for (let i = 0; i < 3; i++) { R(g, "#5f8f63", x - 1 + i, B - 20, 1, 5); R(g, ["#ff5f8f", "#ffffff", "#ffd166"][i], x - 2 + i * 1.5, B - 22, 2, 2); }
+  // вёдра с цветами
+  for (const [bx, cols] of [[x + 15, ["#ff3d6e", "#ff8fb0", "#ffffff"]], [x + 24, ["#ffd166", "#ff6f3d", "#d06be0"]]]) {
+    R(g, "#8a93a8", bx, B - 8, 8, 8); R(g, "#b8c0d0", bx, B - 8, 8, 1); R(g, "#6a7388", bx + 7, B - 8, 1, 8);
+    for (let i = 0; i < 6; i++) { R(g, "#4f8566", bx + 1 + i, B - 14 + (i % 2), 1, 6); R(g, cols[i % 3], bx + i, B - 16 + (i % 2) * 2, 2, 2); }
+  }
+  R(g, "#2c1838", x + 14, B - 26, 35, 9); R(g, "#c8a46a", x + 15, B - 25, 33, 7); sign(g, "ЦВЕТЫ", x + 17, B - 24, "#8b1f3a"); R(g, "#7a5a3a", x + 30, B - 17, 1, 3);
+}
+
 function opros(g, x, B) {          // штендер «ОПРОС»
   for (let i = 0; i < 18; i++) { R(g, "#5e3355", x + 2 - i * .12, B - 18 + i); R(g, "#5e3355", x + 31 + i * .12, B - 18 + i); }
   R(g, "#5e3355", x, B - 22, 34, 13); R(g, "#fff6e8", x + 1, B - 21, 32, 11); sign(g, "ОПРОС", x + 3, B - 18, "#c2306b");
@@ -801,7 +847,9 @@ resize(); addEventListener("resize", resize);
 
 /* ---------- Спрайты ---------- */
 const STREET_W = 820, FLOOR = 66;
-const A = { tiktok: makeTiktok(), runner: makeRunner(), drone: makeDrone(), furA: makeFursuit("#7fc8ff", "#ffffff", "#2b2438", "#ff8cc4"), furB: makeFursuit("#ffa8d0", "#fff0f6", "#8a5cd0", "#ff5f9e"), cat: makeCat(), mount: makeMountains(400, 120), sky: makeSkyline(480, 175), street: makeStreet(STREET_W, 160), props: makeProps(STREET_W, 90), front: makeFront(420, 30) };
+const A = { tiktok: makeTiktok(), runner: makeRunner(), cos: [makeCosplayer({ hair: "#ff8cc4", tails: 1, top: "#ffffff", collar: "#2a3a8a", skirt: "#2a3a8a", legs: "#f6d6c0", shoes: "#3a2a4a", eyes: "#3a5fd0" }),
+  makeCosplayer({ hair: "#f0f0f6", spiky: 1, sword: 1, top: "#24202c", legs: "#24202c", shoes: "#1a1620", eyes: "#d82a3a" }),
+  makeCosplayer({ hair: "#5aa8ff", ears: 1, longHair: 1, top: "#24202c", apron: 1, skirt: "#24202c", legs: "#ffffff", shoes: "#24202c", eyes: "#8a3ad0" })], drone: makeDrone(), furA: makeFursuit("#7fc8ff", "#ffffff", "#2b2438", "#ff8cc4"), furB: makeFursuit("#ffa8d0", "#fff0f6", "#8a5cd0", "#ff5f9e"), cat: makeCat(), mount: makeMountains(400, 120), sky: makeSkyline(480, 175), street: makeStreet(STREET_W, 160), props: makeProps(STREET_W, 90), front: makeFront(420, 30) };
 A.clouds = [[1, 92, 44], [2, 120, 58], [3, 64, 28], [4, 150, 70], [5, 78, 34], [6, 104, 40]].map(([s, w, h]) => makeCloud(s * 13, w, h));
 A.banks = [
   makeBank(41, 300, 260, ["#ffc3cf", "#ffb0c2", "#fb9db6", "#f58cab"], ["#d8a3ea", "#c48ce0", "#b179d4", "#9f69c6"], 22),
@@ -884,16 +932,20 @@ function sceneStreet(t) {
   // фурри идут навстречу коту
   { const per = VW + 260, base = mod(t * (SPEED * .78 + 13) + 40, per) - 120, fr = Math.floor(t * 6) % 4, fy = top - 84 + 87 - 45;
     ctx.drawImage(A.furA[fr], Math.round(base), fy); ctx.drawImage(A.furB[(fr + 1) % 4], Math.round(base - 30), fy + 1); }
-  // мужик в ушанке убегает от дрона Халыка
-  { const per = VW + 340, base = mod(t * (SPEED * .78 + 30) + 260, per) - 150, fr = Math.floor(t * 10) % 4, ry = top - 84 + 87 - 33;
-    ctx.drawImage(A.runner[fr], Math.round(base), ry + (fr % 2 ? -1 : 0));
-    const dx = Math.round(base - 44 + Math.sin(t * 2.3) * 4), dy = Math.round(ry - 34 + Math.sin(t * 3.1) * 3); ctx.drawImage(A.drone[Math.floor(t * 20) % 2], dx, dy);
-    if (Math.floor(t * 3) % 2) { R(ctx, "#fff6ff", base + 2, ry + 2, 1, 3); R(ctx, "#fff6ff", base + 2, ry + 6, 1, 1); } }
+  // аниме-косплееры куда-то идут
+  { const per = VW + 420, base = mod(t * (SPEED * .78 - 10) + 120, per) - 90, fr = Math.floor(t * 6) % 4, cy = top - 84 + 87 - 37;
+    A.cos.forEach((c, i) => ctx.drawImage(c[(fr + i) % 4], Math.round(base + i * 17), cy + (i === 1 ? -1 : 0))); }
   // кот
   const fr = Math.floor(t * 7) % 4, cx = Math.round(VW / 2 - 50), gy = top + 27, im = A.cat[fr];
   for (let y = -3; y <= 3; y++) { const q = Math.sqrt(1 - y * y / 11) * 40 | 0; for (let x = -q; x <= q; x++) if ((x + y) & 1 || Math.abs(x) < q - 5 && Math.abs(y) < 2) R(ctx, "#8b4a80", cx + CAT.SX + x, gy + y); }
   ctx.drawImage(im, cx, gy - CAT.GY);
   loopDraw(A.front, sc * 1.4, VH - 27);
+  // мужик в ушанке убегает от дрона Халыка — на переднем плане, редко
+  { const per = VW + 1700, base = mod(t * (SPEED * 1.4 + 45) + 1400, per) - 140, fr = Math.floor(t * 10) % 4, ry = VH - 8 - 68;
+    if (base > -140 && base < VW + 40) {
+      ctx.drawImage(A.runner[fr], Math.round(base), ry + (fr % 2 ? -2 : 0), 44, 68);
+      const dx = Math.round(base - 96 + Math.sin(t * 2.3) * 6), dy = Math.round(ry - 40 + Math.sin(t * 3.1) * 4); ctx.drawImage(A.drone[Math.floor(t * 20) % 2], dx, dy, 108, 44);
+      if (Math.floor(t * 3) % 2) { R(ctx, "#bfe6ff", base + 4, ry + 4, 2, 6); R(ctx, "#bfe6ff", base + 4, ry + 12, 2, 2); } } }
   // снег
   for (let i = 0; i < 46; i++) { const T = t + i * 3.7, z = i % 3, x = mod(i * 97.3 + T * (4 + z * 3) + Math.sin(T * 1.3 + i) * 4 + sc * (.2 + z * .25), VW + 10) - 5, y = mod(i * 53.7 + T * (10 + z * 7), VH + 6) - 3;
     R(ctx, z === 2 ? "#ffffff" : z ? "#fff4fa" : "#f6dcec", x, y, z === 2 ? 2 : 1, z === 2 ? 2 : 1); }
