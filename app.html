@@ -32,7 +32,7 @@ const PEOPLE = [                            // face: lizard, gorilla, fox, orang
 ];
 const PLACES = [                            // icon: uni, house
   { id: "filfak", name: "филфак", icon: "uni" },
-  { id: "amina", name: "дом", icon: "house" }
+  { id: "amina", name: "мой дом", icon: "house" }
 ];
 const TICKET_TITLE = "накур на новогодних";
 const TICKET_NO = "LD1309";
@@ -1341,9 +1341,10 @@ function drawTicket() {
 }
 function ticketView(reopened) {
   const cv = drawTicket();
-  view(`<div class="tk"></div><div class="row"><button class="pb" id="edit">изменить</button></div>${reopened ? `<button class="link" id="again">начать сначала</button>` : ""}`, () => {
+  view(`<div class="tk"></div><div class="row"><button class="pb" id="edit">изменить</button><button class="pb alt" id="refill">заполнить заново</button></div>${reopened ? `<button class="link" id="again">начать сначала</button>` : ""}`, () => {
     cv.className = "tkc"; WIN.querySelector(".tk").appendChild(cv);
     $("edit").onclick = () => timerPopup(() => {}, "");
+    $("refill").onclick = () => { Object.assign(GZ, { people: [], custom: "", date: null, place: null, placeCustom: "", ticket: false }); saveGZ(); WIN.classList.remove("tkwin"); mainMenu(); };
     if (reopened) $("again").onclick = () => { localStorage.removeItem(ST_KEY); location.reload(); };
   });
   WIN.classList.add("tkwin");
