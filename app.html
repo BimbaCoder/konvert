@@ -43,6 +43,9 @@ const BACK_WORD = "паша техник";          // если вписать �
 const TIMER_BACK = "ваш хуй будет возвращен обратно через";
 const TIMER_SECONDS = 5;
 const TIMER_NOTE = "верните Диме телефон";
+const NOTE_NO = "он бы не отказался";        // доп. приписка на таймере «не, пасиб»
+const NOTE_KNIFE = "дохуя смешной";          // приписка на таймере «нахуй»
+const NOTE_BACK = "сладких косячков легенда"; // приписка на таймере «паша техник»
 /* ============================================================ */
 
 function telegram() { const t = window.Telegram && window.Telegram.WebApp; return t && t.initData ? t : null; }
@@ -1258,7 +1261,7 @@ function peopleMenu() {
     });
     $("rst").onclick = () => { sel.clear(); pg.querySelectorAll(".card").forEach(c => c.upd()); };
     $("sv").onclick = () => { GZ.people = [...sel]; GZ.custom = custom; saveGZ();
-      if (sel.has("custom") && custom.toLowerCase().replace(/[^а-яёa-z]/g, "") === BACK_WORD.replace(/[^а-яё]/g, "")) { buzz("heavy"); timerPopup(mainMenu, TIMER_NOTE, TIMER_BACK); return; }
+      if (sel.has("custom") && custom.toLowerCase().replace(/[^а-яёa-z]/g, "") === BACK_WORD.replace(/[^а-яё]/g, "")) { buzz("heavy"); timerPopup(mainMenu, NOTE_BACK, TIMER_BACK); return; }
       mainMenu(); };
   });
 }
@@ -1290,7 +1293,7 @@ function placeMenu() {
     });
     const upd = () => rows.forEach(([r, id]) => r.classList.toggle("sel", pick === id)); upd();
     $("ok").onclick = () => {
-      if (pick === "custom" && custom.toLowerCase().replace(/[^а-яёa-z]/g, "") === KNIFE_WORD.replace(/[^а-яё]/g, "")) { buzz("heavy"); timerPopup(() => {}); return; }
+      if (pick === "custom" && custom.toLowerCase().replace(/[^а-яёa-z]/g, "") === KNIFE_WORD.replace(/[^а-яё]/g, "")) { buzz("heavy"); timerPopup(() => {}, NOTE_KNIFE); return; }
       GZ.place = pick; GZ.placeCustom = custom; saveGZ(); mainMenu(); };
   });
 }
@@ -1346,7 +1349,7 @@ function saveTicket(cv) {
 }
 function timerPopup(done, note = TIMER_NOTE, text = TIMER_TEXT) {
   const pop = document.createElement("div"); pop.className = "tpop";
-  pop.innerHTML = `<div class="tbox"><p class="warn">${esc(text)}</p><canvas width="72" height="72"></canvas><p class="cnt"></p>${note ? `<p class="dima">${esc(note)}</p>` : ""}</div>`; document.body.appendChild(pop);
+  pop.innerHTML = `<div class="tbox"><p class="warn">${esc(text)}</p><canvas width="72" height="72"></canvas><p class="cnt"></p>${note ? `<p class="dima">${esc(note).replace(/\n/g, "<br>")}</p>` : ""}</div>`; document.body.appendChild(pop);
   const cv = pop.querySelector("canvas"), g = cv.getContext("2d"), cnt = pop.querySelector(".cnt"), t0 = performance.now(); let alive = true;
   const tick = () => { if (!alive) return;
     const el = (performance.now() - t0) / 1000, rem = Math.max(0, TIMER_SECONDS - el), fr = rem / TIMER_SECONDS; g.clearRect(0, 0, 72, 72);
@@ -1361,7 +1364,7 @@ function timerPopup(done, note = TIMER_NOTE, text = TIMER_TEXT) {
 /* ---------- Выбор после второго письма ---------- */
 function showChoice() {
   const c = $("choice"); c.innerHTML = `<button class="pb yes">${esc(BTN_YES)}</button><button class="pb no">${esc(BTN_NO)}</button>`; c.classList.add("on");
-  c.querySelector(".no").onclick = () => { buzz("heavy"); c.classList.remove("on"); timerPopup(() => c.classList.add("on")); };
+  c.querySelector(".no").onclick = () => { buzz("heavy"); c.classList.remove("on"); timerPopup(() => c.classList.add("on"), TIMER_NOTE + "\n" + NOTE_NO); };
   c.querySelector(".yes").onclick = () => { buzz("success"); fireworks(); c.classList.remove("on"); setTimeout(mainMenu, 450); };
 }
 
