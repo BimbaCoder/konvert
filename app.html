@@ -80,6 +80,15 @@ body { font-family: Press, ui-rounded, system-ui, sans-serif; -webkit-user-selec
 
 #say { position: fixed; left: 0; right: 0; top: 43%; transform: translateY(-50%); padding: 0 26px; font-size: clamp(18px, 5.2vw, 28px); opacity: 0; transition: opacity .55s ease; pointer-events: none; }
 #say.on { opacity: 1; }
+#say .emo { display: inline-flex; margin-top: 14px; gap: 2px; }
+#say .emo canvas { image-rendering: pixelated; }
+#say .face canvas { width: 80px; height: 80px; animation: wob 1.6s ease-in-out infinite; }
+#say .hands canvas { width: 72px; height: 45px; }
+#say .hl { animation: pokeL .9s ease-in-out infinite; }
+#say .hr { animation: pokeR .9s ease-in-out infinite; }
+@keyframes pokeL { 0%, 100% { transform: translateX(-10px); } 45%, 55% { transform: translateX(2px); } }
+@keyframes pokeR { 0%, 100% { transform: translateX(10px); } 45%, 55% { transform: translateX(-2px); } }
+@keyframes wob { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 #env { position: fixed; background: none; border: 0; cursor: pointer; display: none; }
 #env:focus { outline: none; } #env:focus-visible { outline: 3px solid #ff9fd0; outline-offset: 10px; }
 #hint { position: fixed; left: 0; right: 0; bottom: 13%; font-size: 16px; opacity: 0; transition: opacity .5s; pointer-events: none; }
@@ -1073,10 +1082,17 @@ addEventListener("pointerdown", () => { const n = performance.now(); if (n - las
 addEventListener("dblclick", e => e.preventDefault());
 $("next").addEventListener("click", e => { e.stopPropagation(); buzz("light"); skip(); });
 $("next").addEventListener("pointerdown", e => e.stopPropagation());
+
+const EMO_PAL = { o: "#3a1d12", y: "#ffc93a", k: "#2a1408", w: "#ffffff", s: "#f6c28f" };
+function emoCanvas(rows, flip) { const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length; const g = c.getContext("2d");
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (EMO_PAL[ch]) { g.fillStyle = EMO_PAL[ch]; g.fillRect(flip ? r.length - 1 - x : x, y, 1, 1); } })); return c; }
+const EMO_FACE = [".....oooooo.....", "...ooyyyyyyoo...", "..oyyyyyyyyyyo..", ".oyyyyyyyyyyyyo.", ".oyoyyyyyyyyoyo.", "oyoyyyyyyyyyyoyo", "oyykkkkyykkkkyyo", "oykwwkkyykwwkkyo", "oykwkkkyykwkkkyo", "oykkkkwyykkkkwyo", "oyykkkkyykkkkyyo", "oyyyyyyyyyyyyyyo", ".oyyyyyooyyyyyo.", "..oyyyoyyoyyyo..", "...ooyyyyyyoo...", ".....oooooo....."], EMO_HAND = ["..ooooo.........", ".osssssoooooooo.", "osssssssssssssso", "osssssssssssssso", "ossssssoooooooo.", "osssssso........", "ossssssso.......", "osssssssso......", ".ossssssso......", "..ooooooo......."];
+const EMO = [() => { const s = document.createElement("span"); s.className = "emo face"; s.appendChild(emoCanvas(EMO_FACE)); return s; },
+  () => { const s = document.createElement("span"); s.className = "emo hands"; const a = emoCanvas(EMO_HAND), b = emoCanvas(EMO_HAND, true); a.className = "hl"; b.className = "hr"; s.append(a, b); return s; }];
 let shown = -1;
 function texts(t) {
   let n = -1; CLOUD_TEXTS.forEach((_, i) => { const a = T1 + i * STEP; if (t >= a && t < a + TEXT_SECONDS) n = i; });
-  if (n === shown) return; shown = n; const s = $("say"); if (n >= 0) { s.textContent = CLOUD_TEXTS[n]; s.classList.add("on"); } else s.classList.remove("on");
+  if (n === shown) return; shown = n; const s = $("say"); if (n >= 0) { s.textContent = CLOUD_TEXTS[n]; if (EMO[n]) { s.appendChild(document.createElement("br")); s.appendChild(EMO[n]()); } s.classList.add("on"); } else s.classList.remove("on");
 }
 function whiteIn(p) { // улица рассыпается пикселями в белый
   ctx.fillStyle = "#fff"; for (let y = 0; y < VH; y += 4) for (let x = 0; x < VW; x += 4) { const q = BAYER[(y / 4 & 3) * 4 + (x / 4 & 3)]; if (q + y / VH * .5 < p * 1.6) ctx.fillRect(x, y, 4, 4); }
