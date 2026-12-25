@@ -1101,12 +1101,9 @@ const EMO_PAL = { o: "#5a2a6e", l: "#ffe0ee", m: "#f4aace", k: "#3b1a4a", w: "#f
 function emoCanvas(rows, flip) { const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length; const g = c.getContext("2d");
   rows.forEach((r, y) => [...r].forEach((ch, x) => { if (EMO_PAL[ch]) { g.fillStyle = EMO_PAL[ch]; g.fillRect(flip ? r.length - 1 - x : x, y, 1, 1); } })); return c; }
 const EMO_FACE = [".......oooooo.......", ".....oolllllloo.....", "....ollllllllllo....", "...ollllllllllllo...", "..olllkllllllkllmo..", ".ollkkllllllllkkmmo.", ".olllllllllllllllmo.", "ollllkkllllllkklmmmo", "olllwwkkllllwwkkmmmo", "olllwwkkllllwwkkmmmo", "olllkkkkllllkkkkmmmo", "olllkkkwllllkkkwmmmo", "ollllkkllllllkkmmmmo", ".olbbllllllllmmbbmo.", ".olllllllkklmmmmmmo.", "..omllllklmkmmmmmo..", "...ommmmmmmmmmmmo...", "....ommmmmmmmmmo....", ".....oommmmmmoo.....", ".......oooooo......."], EMO_HAND = ["..oooo.........", ".ollllooooooo..", "olllllllllllllo", "ollllllllllllmo", "olllllmooooooo.", "ollllllmo......", "olllllllmo.....", "ollllllllmo....", ".olllllllmo....", "..ommmmmmo.....", "...oooooo......"];
-{ const L = document.createElement("div"), R = document.createElement("div"); L.id = "emoL"; R.id = "emoR"; L.className = R.className = "emo";
-  L.appendChild(emoCanvas(EMO_FACE)); const h1 = emoCanvas(EMO_HAND), h2 = emoCanvas(EMO_HAND, true); h1.className = "hl"; h2.className = "hr"; R.append(h1, h2); document.body.append(L, R); }
 let shown = -1;
 function texts(t) {
   let n = -1; CLOUD_TEXTS.forEach((_, i) => { const a = T1 + i * STEP; if (t >= a && t < a + TEXT_SECONDS) n = i; });
-  const em = t >= T1 && t < RISE_AT; $("emoL").classList.toggle("on", em); $("emoR").classList.toggle("on", em);
   if (n === shown) return; shown = n; const s = $("say"); if (n >= 0) { s.textContent = CLOUD_TEXTS[n]; s.classList.add("on"); } else s.classList.remove("on");
 }
 function whiteIn(p) { // улица рассыпается пикселями в белый
