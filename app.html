@@ -463,6 +463,7 @@ function makeProps(w, h) {
   lamp(g, 700, B); easel(g, 722, B, 1); easel(g, 746, B, 0); tree(g, 787, B, 1, "apple", r);
   for (const x of [120, 130, 250, 256, 530, 650, 658]) { R(g, "#8a6f9f", x, B - 4, 5, 3); R(g, "#c9b3cf", x + 1, B - 4, 3, 1); R(g, "#6b4f85", x - 1, B - 6, 2, 3); R(g, "#ffb35f", x - 2, B - 5); R(g, "#d9708a", x + 1, B - 1); R(g, "#d9708a", x + 3, B - 1); }
   roadSign(g, 618, B);
+  furry(g, 546, B);
   person(g, 640, B, { shirt: "#24202c", pants: "#3a2440", board: true, hair: "#24202c", mohawk: "#ff3d9a", studs: true, chain: true, pierce: true, skin: "#f3d0bc" });
   person(g, 656, B, { shirt: "#e0a33a", flip: true, long: true, hair: "#6a3a2a", pants: "#5a4a8a" }); opros(g, 668, B);
   person(g, 46, B, { shirt: "#1e1a26", pants: "#2a2238", board: true, long: true, hair: "#16121c", emo: "#ff3d9a", stripes: true, pierce: true, skin: "#f6dcd0" });
@@ -591,6 +592,19 @@ function person(g, x, B, o) {
   if (o.chain) for (let i = 0; i < 4; i++) R(g, "#d8d8e6", x + 5 + (i & 1), B - 10 + i, 1, 1);
   if (o.pierce) R(g, "#e6e6f0", x + (o.flip ? 3 : 5), B - 21, 1, 1);
   if (o.stripes) for (let i = 0; i < 3; i++) { R(g, "#ff5fa8", x, B - 17 + i * 2, 1, 1); R(g, "#ff5fa8", x + 8, B - 17 + i * 2, 1, 1); }
+}
+function furry(g, x, B) {         // человек в фурсьюте
+  const F = ["....o.......o...", "...oKo.....oKo..", "...oKKo...oKKo..", "...ooooooooooo..", "..oooooooooooooo", "..oowwoooooowwoo", "..owEEwooowEEwoo", "..owEEwooowEEwo.", "..oowwwwwwwwwoo.", "...ooowwnwwooo..",
+    "....ooowwwooo...", ".....ooooooo....", "...ooowwwwwooo..", "..ooowwwwwwwooo.", ".pooowwwwwwwooo.", ".p.oowwwwwwwoo..", "...oowwwwwwwoo..", "...ooowwwwwooo..", "....ooooooooo...", "....ooo...ooo...", "....ooo...ooo...", "....ooo...ooo...", "...wwww...wwww.."];
+  const C = { o: "#7fc8ff", w: "#ffffff", K: "#ff8cc4", E: "#2b1a3a", n: "#ff5f9e", p: "#7fc8ff" }, top = B - F.length;
+  // хвост
+  for (let i = 0; i < 14; i++) { const X = x + 14 + Math.sin(i * .28) * 4 + i * .3, Y = top + 21 - i, r = i > 10 ? 1 : 2; R(g, "#3a1530", X - r - 1, Y, r * 2 + 3, 1); R(g, i > 10 ? "#ffffff" : "#5eb0f0", X - r, Y, r * 2 + 1, 1); }
+  F.forEach((row, y) => [...row].forEach((c, i) => { if (c === ".") return; R(g, "#3a1530", x + i - 1, top + y, 3, 1); R(g, "#3a1530", x + i, top + y - 1, 1, 3); }));
+  F.forEach((row, y) => [...row].forEach((c, i) => { if (c !== ".") R(g, C[c], x + i, top + y); }));
+  R(g, "#ffffff", x + 5, top + 6); R(g, "#ffffff", x + 11, top + 6);       // блики в глазах
+  R(g, "#ff9ec6", x + 3, top + 8); R(g, "#ff9ec6", x + 13, top + 8);       // румянец
+  // поднятая лапа машет
+  R(g, "#3a1530", x - 1, top + 9, 3, 6); R(g, "#7fc8ff", x, top + 10, 1, 4); R(g, "#ffffff", x - 1, top + 8, 3, 2);
 }
 function opros(g, x, B) {          // штендер «ОПРОС»
   for (let i = 0; i < 18; i++) { R(g, "#5e3355", x + 2 - i * .12, B - 18 + i); R(g, "#5e3355", x + 31 + i * .12, B - 18 + i); }
