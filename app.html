@@ -11,8 +11,7 @@ const START_TEXT  = "вам пришло сообщение";
 const BUTTON_TEXT = "принять";
 const CLOUD_TEXTS = [                       // тексты среди облаков, по очереди
   "знаешь, у меня есть одна мысль в голове",
-  "хочется сделать это чуть более креативно",
-  "поэтому я сделала это приложение"
+  "хочется сделать это чуть более креативно"
 ];
 const TEXT_SECONDS = 2.8;                   // сколько секунд держится каждый текст
 // двойное нажатие на экран пропускает текст в облаках
@@ -1310,9 +1309,9 @@ function drawTicket() {
 }
 function ticketView(reopened) {
   const cv = drawTicket();
-  view(`<div class="tk"></div><div class="row"><button class="pb" id="save">сохранить талончик</button><button class="pb alt" id="edit">изменить</button></div>${reopened ? `<button class="link" id="again">начать сначала</button>` : ""}`, () => {
+  view(`<div class="tk"></div><div class="row"><button class="pb" id="edit">изменить</button></div>${reopened ? `<button class="link" id="again">начать сначала</button>` : ""}`, () => {
     cv.className = "tkc"; WIN.querySelector(".tk").appendChild(cv);
-    $("save").onclick = () => saveTicket(cv); $("edit").onclick = () => timerPopup(() => {}, "");
+    $("edit").onclick = () => timerPopup(() => {}, "");
     if (reopened) $("again").onclick = () => { localStorage.removeItem(ST_KEY); location.reload(); };
   });
   WIN.classList.add("tkwin");
