@@ -10,7 +10,7 @@
 const START_TEXT  = "вам пришло сообщение";
 const BUTTON_TEXT = "принять";
 const CLOUD_TEXTS = [                       // тексты среди облаков, по очереди
-  "знаешь, у меня есть одна мысль в голове",
+  "знаешь, Дим, у меня есть одна мысль в голове",
   "хочется сделать это чуть более креативно"
 ];
 const TEXT_SECONDS = 2.8;                   // сколько секунд держится каждый текст
@@ -39,6 +39,8 @@ const TICKET_NO = "LD1309";
 const NOBODY = "вдвоем";               // если участники не выбраны
 const TICKET_FOOT = "возврату не подлежит";
 const TIMER_TEXT = "ваш хуй будет отрезан через";
+const BACK_WORD = "паша техник";          // если вписать это в имя нового участника
+const TIMER_BACK = "ваш хуй будет возвращен обратно через";
 const TIMER_SECONDS = 5;
 const TIMER_NOTE = "верните Диме телефон";
 /* ============================================================ */
@@ -1239,7 +1241,9 @@ function peopleMenu() {
       pg.appendChild(c);
     });
     $("rst").onclick = () => { sel.clear(); pg.querySelectorAll(".card").forEach(c => c.upd()); };
-    $("sv").onclick = () => { GZ.people = [...sel]; GZ.custom = custom; saveGZ(); mainMenu(); };
+    $("sv").onclick = () => { GZ.people = [...sel]; GZ.custom = custom; saveGZ();
+      if (sel.has("custom") && custom.toLowerCase().replace(/[^а-яёa-z]/g, "") === BACK_WORD.replace(/[^а-яё]/g, "")) { buzz("heavy"); timerPopup(mainMenu, TIMER_NOTE, TIMER_BACK); return; }
+      mainMenu(); };
   });
 }
 function dateMenu() {
@@ -1324,9 +1328,9 @@ function saveTicket(cv) {
   const ov = document.createElement("div"); ov.className = "shot"; ov.innerHTML = `<img src="${url}" alt="талончик"><p class="txt">${tried ? "талончик скачан 💾<br>" : ""}зажми картинку, чтобы сохранить</p><button class="pb">готово</button>`;
   ov.querySelector("button").onclick = () => ov.remove(); document.body.appendChild(ov); buzz("success");
 }
-function timerPopup(done, note = TIMER_NOTE) {
+function timerPopup(done, note = TIMER_NOTE, text = TIMER_TEXT) {
   const pop = document.createElement("div"); pop.className = "tpop";
-  pop.innerHTML = `<div class="tbox"><p class="warn">${esc(TIMER_TEXT)}</p><canvas width="72" height="72"></canvas><p class="cnt"></p>${note ? `<p class="dima">${esc(note)}</p>` : ""}</div>`; document.body.appendChild(pop);
+  pop.innerHTML = `<div class="tbox"><p class="warn">${esc(text)}</p><canvas width="72" height="72"></canvas><p class="cnt"></p>${note ? `<p class="dima">${esc(note)}</p>` : ""}</div>`; document.body.appendChild(pop);
   const cv = pop.querySelector("canvas"), g = cv.getContext("2d"), cnt = pop.querySelector(".cnt"), t0 = performance.now(); let alive = true;
   const tick = () => { if (!alive) return;
     const el = (performance.now() - t0) / 1000, rem = Math.max(0, TIMER_SECONDS - el), fr = rem / TIMER_SECONDS; g.clearRect(0, 0, 72, 72);
