@@ -20,7 +20,7 @@ const HINT = "нажми на конверт";
 const TAPS_TO_OPEN = 3;                     // сколько нажатий нужно
 const LETTER_1 = ["мейби", "секс?"];        // первое письмо (не то)
 const OOPS = "ой, не тот конверт";
-const LETTER_2 = ["газ", "напьемся на", "новогодних?"];   // строки до 12 букв
+const LETTER_2 = ["газ", "накуримся на", "новогодних?"];   // строки до 12 букв
 const BTN_YES = "ГААААААААААЗ";
 const BTN_NO = "мейби бейби маленькая стерва";
 const PEOPLE = [                            // face: lizard, gorilla, fox, orang
@@ -963,7 +963,7 @@ function canvasFace(el, kind, getHappy, seed, isPlace) { const cv = document.cre
 
 function mainMenu() {
   const ppl = peopleNames().join(", "), d = dateText(GZ.date), pl = placeName();
-  view(`<h2>настройка газа</h2>
+  view(`<h2>настройка</h2>
     <button class="mi" data-go="people"><b>Добавить участников</b><small>${esc(ppl || "никого пока")}</small></button>
     <button class="mi" data-go="date"><b>Выбрать дату</b><small>${esc(d || "не выбрана")}</small></button>
     <button class="mi" data-go="place"><b>Выбрать место</b><small>${esc(pl || "не выбрано")}</small></button>
@@ -1073,8 +1073,8 @@ function timerView() {
     const cv = $("ring"), g = cv.getContext("2d"), t0 = performance.now();
     anim.push([cv, () => {
       const el = (performance.now() - t0) / 1000, rem = Math.max(0, TIMER_SECONDS - el), fr = rem / TIMER_SECONDS; g.clearRect(0, 0, 72, 72);
-      g.fillStyle = "#1c1c1e"; for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) { const d = Math.hypot(x - 35.5, y - 35.5); if (d < 35) g.fillRect(x, y, 1, 1); }
-      for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) { const d = Math.hypot(x - 35.5, y - 35.5); if (d > 27 && d < 32) { let a = Math.atan2(x - 35.5, -(y - 35.5)) / 6.2832; if (a < 0) a += 1; g.fillStyle = a <= fr ? "#ff9f0a" : "#3a3a3c"; g.fillRect(x, y, 1, 1); } }
+      g.fillStyle = "#3a1530"; for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) { const d = Math.hypot(x - 35.5, y - 35.5); if (d < 35) g.fillRect(x, y, 1, 1); }
+      for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) { const d = Math.hypot(x - 35.5, y - 35.5); if (d > 27 && d < 32) { let a = Math.atan2(x - 35.5, -(y - 35.5)) / 6.2832; if (a < 0) a += 1; g.fillStyle = a <= fr ? "#ff4fa3" : "#6a2f5e"; g.fillRect(x, y, 1, 1); } }
       const s = Math.ceil(rem), txt = "0:" + String(s).padStart(2, "0"); pxText(g, txt, 0, 30, "#ffffff", 1, true, 72);
       const c = $("cnt"); if (c && c.dataset.s !== String(s)) { c.dataset.s = s; c.textContent = s > 0 ? s + "..." : "✂"; if (s > 0) buzz(s <= 3 ? "heavy" : "medium"); }
       if (rem <= 0 && !cv.done) { cv.done = true; buzz("success"); GZ.ticket = true; GZ.reopen = true; saveGZ(); setTimeout(closeApp, 700); }
