@@ -30,10 +30,12 @@ const PEOPLE = [                            // face: lizard, gorilla, fox, orang
   { id: "rava", name: "Рава", face: "orang" }
 ];
 const PLACES = [                            // icon: uni, house
-  { id: "filfak", name: "Филфак", icon: "uni" },
-  { id: "amina", name: "Хата Амины", icon: "house" }
+  { id: "filfak", name: "филфак", icon: "uni" },
+  { id: "amina", name: "хата Амины", icon: "house" }
 ];
-const TICKET_TITLE = "газ на новогодних";
+const TICKET_TITLE = "накур на новогодних";
+const TICKET_NO = "LD1309";
+const NOBODY = "вдвоем";               // если участники не выбраны
 const TICKET_FOOT = "возврату не подлежит";
 const TIMER_TEXT = "ваш хуй будет отрезан через";
 const TIMER_SECONDS = 10;
@@ -86,7 +88,7 @@ body { font-family: Press, ui-rounded, system-ui, sans-serif; -webkit-user-selec
 #next::after { background: #ff5fa2; box-shadow: inset 0 4px #ffc1d8; }
 #next:active::after { background: #ffc1d8; }
 @keyframes nudge { 50% { transform: translateX(4px); } }
-#oops { position: fixed; left: 0; right: 0; top: 20%; font-size: clamp(16px, 4.8vw, 22px); opacity: 0; transform: scale(.6); transition: opacity .25s, transform .35s cubic-bezier(.3,1.8,.5,1); pointer-events: none; color: #ffe066; }
+#oops { position: fixed; left: 0; right: 0; top: 20%; font-size: clamp(16px, 4.8vw, 22px); opacity: 0; transform: scale(.6); transition: opacity .15s, transform .25s cubic-bezier(.3,1.8,.5,1); pointer-events: none; color: #ff7ab8; }
 #oops.on { opacity: 1; transform: scale(1); }
 #choice { position: fixed; left: 0; right: 0; bottom: 5%; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 0 20px; opacity: 0; pointer-events: none; transform: translateY(30px); transition: .4s; }
 #choice.on { opacity: 1; pointer-events: auto; transform: none; }
@@ -635,7 +637,7 @@ const BIG = { w: 45, h: 30, tip: 17, px: 3 };
 BIG.back = envBack(BIG.w, BIG.h); BIG.front = envFront(BIG.w, BIG.h, BIG.tip); BIG.heart = mk(16, 14); heart(BIG.heart, 8, 7, true);
 
 /* письмо с пиксельным текстом */
-function makeLetter(MESSAGE) {
+function makeLetter(MESSAGE, withHeart) {
   const w = 114, h = 106, g = mk(w, h);
   R(g, ENV.o, 3, 0, w - 6, h); R(g, ENV.o, 0, 3, w, h - 3); R(g, "#fffaf6", 3, 3, w - 6, h - 3); R(g, "#ffe3ea", 3, 3, w - 6, 3); R(g, "#ffdbe4", w - 6, 3, 3, h);
   // буквы 8x8, вытянутые по высоте; помещается до 12 букв в строке
@@ -643,9 +645,11 @@ function makeLetter(MESSAGE) {
   const t = mk(10, 10); t.font = "8px Press"; t.textBaseline = "alphabetic";
   MESSAGE.forEach((m, i) => { const x0 = Math.round((w - m.length * (8 * sx + gap) + gap) / 2) + 1, y0 = Math.max(8, 29 - Math.round(MESSAGE.length * lh / 2)) + i * lh;
     [...m].forEach((ch, k) => { t.clearRect(0, 0, 10, 10); t.fillText(ch, 0, 8); const im = t.getImageData(0, 0, 8, 10).data; for (let y = 0; y < 10; y++) for (let x = 0; x < 8; x++) if (im[(y * 10 - y * 2 + x) * 4 + 3] > 110) R(g, "#e0327f", x0 + k * (8 * sx + gap) + x * sx, y0 + y * sy, sx, sy); }); });
+  if (withHeart) { const hy = Math.max(8, 29 - Math.round(MESSAGE.length * lh / 2)) + MESSAGE.length * lh + 1;
+    HEART.forEach((row, j) => [...row].forEach((v, i) => { if (v === "1") R(g, j === 0 || (i === 1 && j === 1) ? "#ffb3cf" : "#ff3d78", w / 2 - 7 + i * 2, hy + j * 2, 2, 2); })); }
   return g.canvas;
 }
-const letters = () => { BIG.letter = makeLetter(LETTER_1); BIG.letter2 = makeLetter(LETTER_2); };
+const letters = () => { BIG.letter = makeLetter(LETTER_1); BIG.letter2 = makeLetter(LETTER_2, true); };
 document.fonts.load("8px Press", "Салам").then(letters).catch(letters);
 
 /* ---------- Небо ---------- */
@@ -725,7 +729,7 @@ function sceneSky(t, cam, eve) {
 }
 /* ---------- Искры и фейерверк ---------- */
 const rand = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
-const PINKS = ["#ff5fa8", "#ff8cc4", "#ffb8dc", "#fff0f8", "#ff3d8b"], FIRE = ["#ff5fa8", "#ffb8dc", "#ffd76a", "#ffffff", "#b98cff", "#7fe0e8"];
+const PINKS = ["#ff5fa8", "#ff8cc4", "#ffb8dc", "#fff0f8", "#ff3d8b"], FIRE = ["#ff5fa8", "#ffb8dc", "#ff3d8b", "#ffffff", "#ff8cc4", "#ffd0e6"];
 let parts = [], rockets = [];
 function sparkles(n, cx, cy) { for (let i = 0; i < n; i++) { const a = rand(0, 6.283), p = rand(2, 6); parts.push({ star: 1, x: cx + Math.cos(a) * 45, y: cy + Math.sin(a) * 28, vx: Math.cos(a) * p, vy: Math.sin(a) * p, g: .005, dr: .92, c: pick(PINKS), l: 0, m: rand(60, 170), z: pick([1, 1, 2, 2, 3]), p: rand(0, 6) }); } }
 function explode(x, y, c) { const n = 56, b = pick(FIRE), pw = 3.1; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + rand(-.05, .05), v = pw * (i % 2 ? rand(.85, 1) : rand(.35, .7)); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .022, dr: .965, c: i % 2 ? c : b, l: 0, m: rand(50, 95) }); } buzz("light"); }
@@ -744,7 +748,7 @@ function drawParts(k) {
 
 /* ---------- Конверт ---------- */
 const E = { y: 0, taps: 0, shake: 0, amp: 0, open: -1 };
-const SEQ = { oops: 1.7, crumple: 2.25, throwAt: 2.5, fly: .4, letter2: 2.85, choice: 3.9 };
+const SEQ = { oops: .85, crumple: 1.05, throwAt: 1.17, fly: .22, letter2: 1.45, choice: 2.6 };
 function paperBall(x, y, rot) {
   const B = ["..XXXX..", ".XooaoX.", "XoaoooaX", "XooaoooX", "XoooaooX", "XaoooaoX", ".XoaooX.", "..XXXX.."];
   B.forEach((r, j) => [...r].forEach((c, i) => { if (c === ".") return; const [X, Y] = [[i, j], [7 - j, i], [7 - i, 7 - j], [j, 7 - i]][rot]; R(ctx, c === "X" ? "#3a1530" : c === "a" ? "#d9b8c8" : "#fffaf6", x - 8 + X * 2, y - 8 + Y * 2, 2, 2); }));
@@ -764,8 +768,8 @@ function envelope(t, rise, dt) {
     const s = Math.round((1 - 2 * smooth(op / .55)) * 8) / 8, lx = x + (W - 114 >> 1);
     const inLetter = (im, up) => { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, y + H - 6); ctx.clip(); ctx.drawImage(im, lx, y + 9 - up); ctx.restore(); };
     D(BIG.back); if (s <= 0) drawFlap(ctx, x, y, BIG.w, BIG.tip, s || -.05, BIG.px);
-    if (op > .45 && op < SEQ.crumple && BIG.letter) inLetter(BIG.letter, Math.round(back((op - .45) / .85) * 60 / 3) * 3);
-    if (op > SEQ.letter2 && BIG.letter2) inLetter(BIG.letter2, Math.round(back((op - SEQ.letter2) / .9) * 84 / 3) * 3);
+    if (op > .4 && op < SEQ.crumple && BIG.letter) inLetter(BIG.letter, Math.round(back((op - .4) / .4) * 60 / 3) * 3);
+    if (op > SEQ.letter2 && BIG.letter2) inLetter(BIG.letter2, Math.round(back((op - SEQ.letter2) / .9) * 96 / 3) * 3);
     D(BIG.front); if (s > 0) drawFlap(ctx, x, y, BIG.w, BIG.tip, s, BIG.px);
     // скомкать первое письмо и выкинуть
     const cx = x + W / 2, cy = y + 9 - 60 + 40;
@@ -775,7 +779,7 @@ function envelope(t, rise, dt) {
       const r = rng(Math.floor(op * 30)); for (let i = 0; i < 14; i++) R(ctx, r() < .5 ? "#d9b8c8" : "#b896aa", cx - w / 2 + r() * w, cy - h / 2 + r() * h, 1 + r() * 4, 1);
     }
     if (op >= SEQ.throwAt && op < SEQ.throwAt + SEQ.fly) {
-      const u = (op - SEQ.throwAt) / SEQ.fly, bx = cx + u * (VW * .9), by = cy - 120 * u + 90 * u * u, rot = Math.floor(op * 14) % 4;
+      const u = (op - SEQ.throwAt) / SEQ.fly, bx = cx + u * (VW * .95), by = cy - 160 * u + 60 * u * u, rot = Math.floor(op * 14) % 4;
       if (!E.thrown) { E.thrown = 1; buzz("medium"); }
       paperBall(Math.round(bx), Math.round(by), rot);
     }
@@ -791,7 +795,7 @@ $("env").addEventListener("click", () => {
   E.taps++; $("hint").classList.remove("on"); const last = E.taps === TAPS_TO_OPEN, [x, y, w, h] = E.box;
   buzz(last ? "heavy" : "medium"); E.shake = .42; E.amp = 3 + E.taps * 2; sparkles(24 + E.taps * 16, x + w / 2, y + h / 2);
   if (last) setTimeout(() => { E.open = 0; $("env").setAttribute("aria-label", LETTER_1.join(" ")); buzz("success"); const [a, b, c] = E.box;
-    for (let i = 0; i < 26; i++) { const q = rand(0, 6.283), v = rand(1, 4); parts.push({ star: 1, x: a + c / 2, y: b + 42, vx: Math.cos(q) * v, vy: Math.sin(q) * v - 1, g: .04, dr: .95, c: pick(PINKS), l: 0, m: rand(40, 90), z: 1, p: 0 }); } fireworks(); }, 300);
+    for (let i = 0; i < 26; i++) { const q = rand(0, 6.283), v = rand(1, 4); parts.push({ star: 1, x: a + c / 2, y: b + 42, vx: Math.cos(q) * v, vy: Math.sin(q) * v - 1, g: .04, dr: .95, c: pick(PINKS), l: 0, m: rand(40, 90), z: 1, p: 0 }); } }, 300);
 });
 
 /* ---------- Розовая волна от кнопки ---------- */
@@ -852,7 +856,7 @@ function step(dt) {
       if (rise >= 1 && !ready) { ready = true; $("hint").classList.add("on"); $("env").style.display = "block"; barColor("#4b2a86"); }
       if (E.open >= SEQ.oops && !E.oopsOn) { E.oopsOn = 1; $("oops").classList.add("on"); buzz("light"); }
       if (E.open >= SEQ.letter2 && E.oopsOn === 1) { E.oopsOn = 2; $("oops").classList.remove("on"); }
-      if (E.open >= SEQ.letter2 + .3 && !E.l2) { E.l2 = 1; buzz("success"); const [a, b, c] = E.box; sparkles(40, a + c / 2, b + 20); }
+      if (E.open >= SEQ.letter2 + .3 && !E.l2) { E.l2 = 1; buzz("success"); const [a, b, c] = E.box; sparkles(40, a + c / 2, b + 20); fireworks(); }
       if (E.open >= SEQ.choice && !E.ch) { E.ch = 1; showChoice(); }
       if (E.oopsOn === 1) { const o = $("oops").style; o.top = (E.box[1] - 86) * S + "px"; }
       if (ready) { const [x, y, w, h] = E.box, s = $("env").style; s.left = x * S + "px"; s.top = y * S + "px"; s.width = w * S + "px"; s.height = h * S + "px"; }
@@ -974,10 +978,10 @@ function canvasFace(el, kind, getHappy, seed, isPlace) { const cv = document.cre
 function mainMenu() {
   const ppl = peopleNames().join(", "), d = dateText(GZ.date), pl = placeName();
   view(`<h2>настройка</h2>
-    <button class="mi" data-go="people"><b>Добавить участников</b><small>${esc(ppl || "никого пока")}</small></button>
-    <button class="mi" data-go="date"><b>Выбрать дату</b><small>${esc(d || "не выбрана")}</small></button>
-    <button class="mi" data-go="place"><b>Выбрать место</b><small>${esc(pl || "не выбрано")}</small></button>
-    <button class="mi fin" data-go="ticket"><b>Завершить настройку</b></button>`, () => {
+    <button class="mi" data-go="people"><b>добавить участников</b><small>${esc(ppl || NOBODY)}</small></button>
+    <button class="mi" data-go="date"><b>выбрать дату</b><small>${esc(d || "не выбрана")}</small></button>
+    <button class="mi" data-go="place"><b>выбрать место</b><small>${esc(pl || "не выбрано")}</small></button>
+    <button class="mi fin" data-go="ticket"><b>завершить настройку</b></button>`, () => {
     WIN.querySelectorAll("[data-go]").forEach(b => b.onclick = () => ({ people: peopleMenu, date: dateMenu, place: placeMenu, ticket: () => { GZ.ticket = true; saveGZ(); ticketView(); } })[b.dataset.go]());
   });
 }
@@ -1032,9 +1036,9 @@ function placeMenu() {
 function drawTicket() {
   const W = 178, names = peopleNames(), lines = [];
   const add = (s, o = {}) => lines.push({ s, ...o });
-  add("ТАЛОН", { big: 1 }); add("№ " + String(GZ.no).padStart(4, "0"), { c: "#a8566f" }); add("---", { sep: 1 });
+  add("ТАЛОН", { big: 1 }); add("№ " + TICKET_NO, { c: "#a8566f" }); add("---", { sep: 1 });
   add(TICKET_TITLE.toUpperCase(), { c: "#e0327f" }); add("", {});
-  add("УЧАСТНИКИ:", { c: "#a8566f" }); (names.length ? names : ["пока никого"]).forEach(n => wrap(n.toUpperCase(), 19).forEach(w => add("· " + w)));
+  add("УЧАСТНИКИ:", { c: "#a8566f" }); (names.length ? names : [NOBODY]).forEach(n => wrap(n.toUpperCase(), 19).forEach(w => add("· " + w)));
   if (GZ.people.length) add("", { faces: 1 });
   add("", {}); add("ДАТА:", { c: "#a8566f" }); add((dateText(GZ.date) || "не выбрана").toUpperCase());
   add("", {}); add("МЕСТО:", { c: "#a8566f" }); wrap((placeName() || "не выбрано").toUpperCase(), 20).forEach(w => add(w));
@@ -1056,7 +1060,7 @@ function drawTicket() {
     y += lh(l);
   }
   // печать
-  g.save(); g.globalAlpha = .8; const sx = W - 44, sy = barY - 10; g.fillStyle = "#ff3d78"; for (let a = 0; a < 6.28; a += .05) g.fillRect(Math.round(sx + 16 + Math.cos(a) * 15), Math.round(sy + 16 + Math.sin(a) * 15), 1, 1);
+  g.save(); g.globalAlpha = .8; const sx = W - 44, sy = barY - 10;  g.fillStyle = "#ff3d78"; for (let a = 0; a < 6.28; a += .05) g.fillRect(Math.round(sx + 16 + Math.cos(a) * 15), Math.round(sy + 16 + Math.sin(a) * 15), 1, 1);
   for (let a = 0; a < 6.28; a += .06) g.fillRect(Math.round(sx + 16 + Math.cos(a) * 12), Math.round(sy + 16 + Math.sin(a) * 12), 1, 1); pxText(g, "ГАЗ", sx + 4, sy + 12, "#ff3d78"); g.restore();
   return g.canvas;
 }
