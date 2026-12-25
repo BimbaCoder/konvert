@@ -79,6 +79,13 @@ body { font-family: Press, ui-rounded, system-ui, sans-serif; -webkit-user-selec
 #hint { position: fixed; left: 0; right: 0; bottom: 13%; font-size: 16px; opacity: 0; transition: opacity .5s; pointer-events: none; }
 #hint.on { opacity: 1; }
 
+#next { position: fixed; left: 50%; top: 58%; filter: drop-shadow(3px 0 #5b2169) drop-shadow(-3px 0 #5b2169) drop-shadow(0 3px #5b2169) drop-shadow(0 -3px #5b2169) drop-shadow(0 5px rgba(91,33,105,.4)); width: 56px; height: 56px; margin-left: -28px; border: 0; background: none; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
+#next.on { opacity: 1; pointer-events: auto; animation: nudge 1s steps(2) infinite; }
+#next::before, #next::after { content: ""; position: absolute; left: 14px; top: 8px; width: 32px; height: 40px; clip-path: polygon(0 0, 25% 0, 25% 10%, 50% 10%, 50% 20%, 75% 20%, 75% 30%, 100% 30%, 100% 70%, 75% 70%, 75% 80%, 50% 80%, 50% 90%, 25% 90%, 25% 100%, 0 100%); }
+#next::before { display: none; }
+#next::after { background: #ff5fa2; box-shadow: inset 0 4px #ffc1d8; }
+#next:active::after { background: #ffc1d8; }
+@keyframes nudge { 50% { transform: translateX(4px); } }
 #oops { position: fixed; left: 0; right: 0; top: 20%; font-size: clamp(16px, 4.8vw, 22px); opacity: 0; transform: scale(.6); transition: opacity .25s, transform .35s cubic-bezier(.3,1.8,.5,1); pointer-events: none; color: #ffe066; }
 #oops.on { opacity: 1; transform: scale(1); }
 #choice { position: fixed; left: 0; right: 0; bottom: 5%; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 0 20px; opacity: 0; pointer-events: none; transform: translateY(30px); transition: .4s; }
@@ -137,6 +144,7 @@ input:focus { box-shadow: 0 -2px #ff3d9a, 0 2px #ff3d9a, -2px 0 #ff3d9a, 2px 0 #
 <button id="env" aria-label="Конверт. Нажмите, чтобы открыть"></button>
 <canvas id="wave"></canvas>
 <p class="txt" id="oops"></p>
+<button id="next" aria-label="дальше"></button>
 <div id="choice"></div>
 <div id="menu"><div id="win"></div></div>
 <script>
@@ -736,7 +744,7 @@ function drawParts(k) {
 
 /* ---------- Конверт ---------- */
 const E = { y: 0, taps: 0, shake: 0, amp: 0, open: -1 };
-const SEQ = { oops: 2.3, crumple: 3.4, throwAt: 4.0, letter2: 4.9, choice: 6.0 };
+const SEQ = { oops: 1.7, crumple: 2.25, throwAt: 2.5, fly: .4, letter2: 2.85, choice: 3.9 };
 function paperBall(x, y, rot) {
   const B = ["..XXXX..", ".XooaoX.", "XoaoooaX", "XooaoooX", "XoooaooX", "XaoooaoX", ".XoaooX.", "..XXXX.."];
   B.forEach((r, j) => [...r].forEach((c, i) => { if (c === ".") return; const [X, Y] = [[i, j], [7 - j, i], [7 - i, 7 - j], [j, 7 - i]][rot]; R(ctx, c === "X" ? "#3a1530" : c === "a" ? "#d9b8c8" : "#fffaf6", x - 8 + X * 2, y - 8 + Y * 2, 2, 2); }));
@@ -766,8 +774,8 @@ function envelope(t, rise, dt) {
       ctx.drawImage(BIG.letter, Math.round(cx - w / 2), Math.round(cy - h / 2), w, h);
       const r = rng(Math.floor(op * 30)); for (let i = 0; i < 14; i++) R(ctx, r() < .5 ? "#d9b8c8" : "#b896aa", cx - w / 2 + r() * w, cy - h / 2 + r() * h, 1 + r() * 4, 1);
     }
-    if (op >= SEQ.throwAt && op < SEQ.throwAt + .9) {
-      const u = (op - SEQ.throwAt) / .9, bx = cx + u * (VW * .75), by = cy - 110 * u + 150 * u * u, rot = Math.floor(op * 14) % 4;
+    if (op >= SEQ.throwAt && op < SEQ.throwAt + SEQ.fly) {
+      const u = (op - SEQ.throwAt) / SEQ.fly, bx = cx + u * (VW * .9), by = cy - 120 * u + 90 * u * u, rot = Math.floor(op * 14) % 4;
       if (!E.thrown) { E.thrown = 1; buzz("medium"); }
       paperBall(Math.round(bx), Math.round(by), rot);
     }
@@ -818,6 +826,8 @@ function skip() {
 let lastTap = 0;
 addEventListener("pointerdown", () => { const n = performance.now(); if (n - lastTap < 350) { skip(); lastTap = 0; } else lastTap = n; });
 addEventListener("dblclick", e => e.preventDefault());
+$("next").addEventListener("click", e => { e.stopPropagation(); buzz("light"); skip(); });
+$("next").addEventListener("pointerdown", e => e.stopPropagation());
 let shown = -1;
 function texts(t) {
   let n = -1; CLOUD_TEXTS.forEach((_, i) => { const a = T1 + i * STEP; if (t >= a && t < a + TEXT_SECONDS) n = i; });
@@ -836,7 +846,7 @@ function step(dt) {
   if (mode === "sky") {
     const eve = smooth(mt / (RISE_AT + .8)), rise = (mt - RISE_AT) / RISE_T;
     if (mt < 2) wave.style.display = "none";
-    sceneSky(mt, 0, eve); whiteOut(mt / 1); texts(mt);
+    sceneSky(mt, 0, eve); whiteOut(mt / 1); texts(mt); $("next").classList.toggle("on", mt > .5 && mt < RISE_AT - .1);
     if (rise > 0) {
       drawParts(Math.min(dt * 60, 3)); envelope(mt, rise, dt);
       if (rise >= 1 && !ready) { ready = true; $("hint").classList.add("on"); $("env").style.display = "block"; barColor("#4b2a86"); }
