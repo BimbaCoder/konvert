@@ -1358,8 +1358,8 @@ function saveTicket(cv) {
 }
 function timerPopup(done, note = TIMER_NOTE, text = TIMER_TEXT) {
   const pop = document.createElement("div"); pop.className = "tpop";
-  pop.innerHTML = `<div class="tbox"><p class="warn">${esc(text)}</p><canvas width="72" height="72"></canvas><p class="cnt"></p>${note ? `<p class="dima">${esc(note).replace(/\n/g, "<br>")}</p>` : ""}</div>`; document.body.appendChild(pop);
-  const cv = pop.querySelector("canvas"), g = cv.getContext("2d"), cnt = pop.querySelector(".cnt"), t0 = performance.now(); let alive = true;
+  pop.innerHTML = `<div class="tbox"><p class="warn">${esc(text)}</p><canvas width="72" height="72"></canvas>${note ? `<p class="dima">${esc(note).replace(/\n/g, "<br>")}</p>` : ""}</div>`; document.body.appendChild(pop);
+  const cv = pop.querySelector("canvas"), g = cv.getContext("2d"), cnt = { dataset: {} }, t0 = performance.now(); let alive = true;
   const tick = () => { if (!alive) return;
     const el = (performance.now() - t0) / 1000, rem = Math.max(0, TIMER_SECONDS - el), fr = rem / TIMER_SECONDS; g.clearRect(0, 0, 72, 72);
     for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) { const d = Math.hypot(x - 35.5, y - 35.5); if (d < 35) { let c = "#3a1530"; if (d > 27 && d < 32) { let a = Math.atan2(x - 35.5, -(y - 35.5)) / 6.2832; if (a < 0) a += 1; c = a <= fr ? "#ff4fa3" : "#6a2f5e"; } g.fillStyle = c; g.fillRect(x, y, 1, 1); } }
