@@ -554,6 +554,11 @@ function makeCat() {
       p("#e8527e", -5, 2, 4, 1); p("#e8527e", -4, 3, 2, 1); p("#ff9ab0", -5, 2); p("#ff9a8a", -13, 3, 3, 2); p("#ff9a8a", 7, 3, 3, 2); }
     // контур
     const g = mk(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (buf[i]) { R(g, buf[i], x, y); continue; } if ((x && buf[i - 1]) || (x < W - 1 && buf[i + 1]) || (y && buf[i - W]) || (y < H - 1 && buf[i + W])) R(g, OUT, x, y); }
+    // шарфик
+    { const RED = "#e8264f", DK = "#b0183a", WH = "#fff3f6";
+      for (let x = 28; x <= 45; x++) { const y0 = Math.round(hy + 6 + (x - 28) * .45); for (let k = -1; k <= 7; k++) R(g, k < 0 || k > 6 ? OUT : k === 6 ? DK : (x % 5 === 0 || x % 5 === 1) ? WH : RED, x, y0 + k); }
+      const n = 12; for (let i = 0; i < n; i++) { const x = Math.round(41 + i * 1.1), y = Math.round(hy + 13 + i * 1.2 + Math.sin(i * .55 - ph * 12.56) * (i / 4)); for (let k = -1; k <= 6; k++) R(g, k < 0 || k > 5 ? OUT : k === 5 ? DK : (i % 4 === 1 || i % 4 === 2) ? WH : RED, x + k, y); }
+      const ex = Math.round(41 + n * 1.1), ey = Math.round(hy + 13 + n * 1.2 + Math.sin(n * .55 - ph * 12.56) * (n / 4)); for (let k = 0; k < 6; k += 2) R(g, RED, ex + k, ey, 1, 3); }
     // конверт в зубах
     const ex = 9, ey = hy + 7 + (f % 8 > 3 ? 1 : 0); g.drawImage(env, ex, ey);
     R(g, cream.l, hx - 11, hy + 5, 15, 2); R(g, cream.l, hx - 9, hy + 7, 4, 1); R(g, cream.l, hx - 1, hy + 7, 4, 1); R(g, OUT, hx - 4, hy + 4, 1, 3); R(g, OUT, hx - 9, hy + 8, 4, 1); R(g, OUT, hx - 1, hy + 8, 4, 1); R(g, OUT, hx - 5, hy + 7, 4, 1); R(g, "#fff", hx - 8, hy + 8, 1, 2); R(g, "#fff", hx + 1, hy + 8, 1, 2);
@@ -710,8 +715,9 @@ function sceneStreet(t) {
   for (let y = -3; y <= 3; y++) { const q = Math.sqrt(1 - y * y / 11) * 38 | 0; for (let x = -q; x <= q; x++) if ((x + y) & 1 || Math.abs(x) < q - 5 && Math.abs(y) < 2) R(ctx, "#8b4a80", cx + 60 + x, gy + y); }
   ctx.drawImage(im, cx, gy - CAT.GY);
   loopDraw(A.front, sc * 1.4, VH - 27);
-  // лепестки
-  for (let i = 0; i < 12; i++) { const T = t + i * 7.3; R(ctx, i % 2 ? "#ffd9e4" : "#ff9dbf", mod(i * 97 + T * (15 + i % 4 * 4), VW + 10) - 5 + Math.sin(T * 2) * 3, mod(i * 53 + T * (9 + i % 3 * 3), VH), 2, i % 3 ? 1 : 2); }
+  // снег
+  for (let i = 0; i < 46; i++) { const T = t + i * 3.7, z = i % 3, x = mod(i * 97.3 + T * (4 + z * 3) + Math.sin(T * 1.3 + i) * 4 + sc * (.2 + z * .25), VW + 10) - 5, y = mod(i * 53.7 + T * (10 + z * 7), VH + 6) - 3;
+    R(ctx, z === 2 ? "#ffffff" : z ? "#fff4fa" : "#f6dcec", x, y, z === 2 ? 2 : 1, z === 2 ? 2 : 1); }
 }
 
 /* ---------- Сцена 2: облака, затем подъем в космос ---------- */
@@ -813,10 +819,10 @@ function drawWave(t, ox, oy) {
   }
   wctx.putImageData(im, 0, 0);
 }
-let mode = "street", clock = 0, mt = 0, ready = false, origin = [0, 0];
+let mode = "street", clock = 297.5 / SPEED, mt = 0, ready = false, origin = [0, 0];
 $("go").addEventListener("click", () => {
   if (mode !== "street") return; const b = $("go").getBoundingClientRect();
-  origin = [(b.left + b.width / 2) / innerWidth, (b.top + b.height / 2) / innerHeight]; buzz("medium"); mode = "wave"; mt = 0; wave.style.display = "block"; $("start").classList.add("off");
+  origin = [(b.left + b.width / 2) / innerWidth, (b.top + b.height / 2) / innerHeight]; buzz("medium"); mode = "wave"; mt = 0; $("start").classList.add("off");
 });
 
 /* ---------- Главный цикл ---------- */
@@ -837,6 +843,9 @@ function texts(t) {
   let n = -1; CLOUD_TEXTS.forEach((_, i) => { const a = T1 + i * STEP; if (t >= a && t < a + TEXT_SECONDS) n = i; });
   if (n === shown) return; shown = n; const s = $("say"); if (n >= 0) { s.textContent = CLOUD_TEXTS[n]; s.classList.add("on"); } else s.classList.remove("on");
 }
+function whiteIn(p) { // улица рассыпается пикселями в белый
+  ctx.fillStyle = "#fff"; for (let y = 0; y < VH; y += 4) for (let x = 0; x < VW; x += 4) { const q = BAYER[(y / 4 & 3) * 4 + (x / 4 & 3)]; if (q + y / VH * .5 < p * 1.6) ctx.fillRect(x, y, 4, 4); }
+}
 function whiteOut(p) { // белый экран рассыпается на пиксели
   if (p >= 1) return; ctx.fillStyle = "#fff"; for (let y = 0; y < VH; y += 4) for (let x = 0; x < VW; x += 4) { const q = BAYER[(y / 4 & 3) * 4 + (x / 4 & 3)]; if (q + (1 - y / VH) * .5 > p * 1.6) ctx.fillRect(x, y, 4, 4); }
 }
@@ -845,8 +854,8 @@ function step(dt) {
   clock += dt; mt += dt;
   if (mode === "final") { sceneSky(clock, 0, 1); return; }
   if (mode === "street") sceneStreet(clock);
-  else if (mode === "wave") { if (mt < 1.35) sceneStreet(clock); drawWave(mt * 1.4, origin[0] * wave.width, origin[1] * wave.height);
-    if (mt > 2.45) { mode = "sky"; mt = 0; $("start").remove(); barColor("#8d4fae"); } }
+  else if (mode === "wave") { sceneStreet(clock); whiteIn(mt / .9);
+    if (mt > 1.05) { mode = "sky"; mt = 0; $("start").remove(); barColor("#8d4fae"); } }
   if (mode === "sky") {
     const eve = smooth(mt / (RISE_AT + .8)), rise = (mt - RISE_AT) / RISE_T;
     if (mt < 2) wave.style.display = "none";
