@@ -1009,8 +1009,8 @@ function drawParts(k) {
 
 /* ---------- Конверт ---------- */
 const E = { y: 0, taps: 0, shake: 0, amp: 0, open: -1 };
-const FAKES = [{ k: "letter", from: .4, rise: .4, up: 90, oops: 1.0, crumple: 1.6, dir: 1 }, { k: "letterM", from: 2.0, rise: .35, up: 60, oops: 2.45, crumple: 3.0, dir: -1 }];
-const SEQ = { throwT: .12, fly: .22, letter2: 3.4, oopsOff: 4.6, choice: 4.55 };
+const FAKES = [{ k: "letter", from: .4, rise: .4, up: 90, oops: 1.1, crumple: 3.0, dir: 1 }, { k: "letterM", from: 3.4, rise: .35, up: 60, oops: 3.85, crumple: 5.2, dir: -1 }];
+const SEQ = { throwT: .12, fly: .22, letter2: 5.6, oopsOff: 6.8, choice: 6.75 };
 function paperBall(x, y, rot) {
   const B = ["..XXXX..", ".XooaoX.", "XoaoooaX", "XooaoooX", "XoooaooX", "XaoooaoX", ".XoaooX.", "..XXXX.."];
   B.forEach((r, j) => [...r].forEach((c, i) => { if (c === ".") return; const [X, Y] = [[i, j], [7 - j, i], [7 - i, 7 - j], [j, 7 - i]][rot]; R(ctx, c === "X" ? "#3a1530" : c === "a" ? "#d9b8c8" : "#fffaf6", x - 8 + X * 2, y - 8 + Y * 2, 2, 2); }));
