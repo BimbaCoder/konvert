@@ -468,6 +468,9 @@ function makeProps(w, h) {
   person(g, 46, B, { shirt: "#1e1a26", pants: "#2a2238", board: true, long: true, hair: "#16121c", emo: "#ff3d9a", stripes: true, pierce: true, skin: "#f6dcd0" });
   person(g, 62, B, { shirt: "#5a7fb5", flip: true, pants: "#3a3a4a", hair: "#8a5a3a" });
   person(g, 160, B, { shirt: "#2b4a2b", pants: "#24202c", board: true, flip: true, hair: "#5aff7a", mohawk: "#5aff7a", studs: true, skin: "#f0c8b0" });
+  // сугробы
+  const drift = (x, w, h) => { for (let i = 0; i < w; i++) { const t = i / (w - 1), H = Math.round(h * Math.pow(Math.sin(t * Math.PI), .6) + Math.sin(i * .9) * .6); if (H <= 0) continue; R(g, "#c9b6d6", x + i, B - H + 1, 1, H); R(g, "#fff8fc", x + i, B - H, 1, Math.max(1, H - 2)); R(g, "#ffffff", x + i, B - H, 1, 1); if (t > .55) R(g, "#eadcf0", x + i, B - H + 2, 1, Math.max(0, H - 4)); } };
+  for (const [x, w, h] of [[0, 40, 12], [60, 26, 9], [108, 44, 15], [236, 34, 11], [278, 26, 9], [366, 40, 14], [480, 30, 10], [516, 36, 12], [596, 26, 9], [676, 46, 15], [762, 40, 12]]) drift(x, w, h);
   return g.canvas;
 }
 /* тюльпаны на переднем плане */
@@ -475,6 +478,7 @@ function makeFront(w, h) {
   const g = mk(w, h), r = rng(3);
   for (let k = 0; k < 3; k++) { const x0 = k * w / 3 + 8, L = 78;
     for (let i = 0; i < L; i += 3) { const H = 10 + r() * 8, X = x0 + i, c = [["#ff4f7a", "#ff9fb0"], ["#ffd166", "#fff0b0"], ["#ff8fc0", "#ffd9ea"]][r() * 3 | 0]; R(g, r() < .5 ? "#4f8566" : "#39685f", X + 1, h - 9 - H + 4, 1, H); R(g, "#6fa572", X - 1, h - 13 - r() * 3, 1, 5); R(g, "#4f8566", X + 3, h - 14, 1, 6); R(g, c[0], X - 1, h - 9 - H, 5, 5); R(g, c[1], X - 1, h - 9 - H, 1, 4); R(g, c[0], X - 1, h - 10 - H); R(g, c[0], X + 1, h - 10 - H); R(g, c[0], X + 3, h - 10 - H); }
+    for (let i = -4; i < L + 3; i++) { const sH = 2 + Math.round(1.5 + Math.sin(i * .45) * 1.2 + Math.sin(i * .17) * 1); R(g, "#ffffff", x0 + i, h - 9 - sH, 1, sH); R(g, "#eadcf0", x0 + i, h - 9, 1, 1); }
     R(g, "#f7dbd9", x0 - 4, h - 9, L + 7, 2); R(g, "#b0708f", x0 - 4, h - 7, L + 7, 7); for (let i = 0; i < L; i += 7) { R(g, "#e3a9b4", x0 + i, h - 4, 5, 1); R(g, "#e3a9b4", x0 + i + 2, h - 5, 1, 3); } }
   return g.canvas;
 }
@@ -555,10 +559,10 @@ function makeCat() {
     // контур
     const g = mk(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (buf[i]) { R(g, buf[i], x, y); continue; } if ((x && buf[i - 1]) || (x < W - 1 && buf[i + 1]) || (y && buf[i - W]) || (y < H - 1 && buf[i + W])) R(g, OUT, x, y); }
     // шарфик
-    { const RED = "#e8264f", DK = "#b0183a", WH = "#fff3f6";
-      for (let x = 28; x <= 45; x++) { const y0 = Math.round(hy + 6 + (x - 28) * .45); for (let k = -1; k <= 7; k++) R(g, k < 0 || k > 6 ? OUT : k === 6 ? DK : (x % 5 === 0 || x % 5 === 1) ? WH : RED, x, y0 + k); }
-      const n = 12; for (let i = 0; i < n; i++) { const x = Math.round(41 + i * 1.1), y = Math.round(hy + 13 + i * 1.2 + Math.sin(i * .55 - ph * 12.56) * (i / 4)); for (let k = -1; k <= 6; k++) R(g, k < 0 || k > 5 ? OUT : k === 5 ? DK : (i % 4 === 1 || i % 4 === 2) ? WH : RED, x + k, y); }
-      const ex = Math.round(41 + n * 1.1), ey = Math.round(hy + 13 + n * 1.2 + Math.sin(n * .55 - ph * 12.56) * (n / 4)); for (let k = 0; k < 6; k += 2) R(g, RED, ex + k, ey, 1, 3); }
+    { const RED = "#e0223f", DK = "#a8142e", LT = "#ff5a6e";
+      for (let x = 27; x <= 47; x++) { const y0 = Math.round(hy + 5 + (x - 27) * .45); for (let k = -1; k <= 9; k++) R(g, k < 0 || k > 8 ? OUT : k === 8 || k === 7 ? DK : k === 0 ? LT : RED, x, y0 + k); }
+      for (let i = 0; i < 15; i++) { const x = Math.round(40 + i * .7), y = Math.round(hy + 13 + i * 1.3); for (let k = -1; k <= 8; k++) R(g, k < 0 || k > 7 ? OUT : k >= 6 ? DK : k === 0 ? LT : RED, x + k, y); }
+      const ex = Math.round(40 + 15 * .7), ey = Math.round(hy + 13 + 15 * 1.3); for (let k = 0; k < 8; k += 2) { R(g, RED, ex + k, ey, 1, 3); R(g, OUT, ex + k, ey + 3, 1, 1); } }
     // конверт в зубах
     const ex = 9, ey = hy + 7 + (f % 8 > 3 ? 1 : 0); g.drawImage(env, ex, ey);
     R(g, cream.l, hx - 11, hy + 5, 15, 2); R(g, cream.l, hx - 9, hy + 7, 4, 1); R(g, cream.l, hx - 1, hy + 7, 4, 1); R(g, OUT, hx - 4, hy + 4, 1, 3); R(g, OUT, hx - 9, hy + 8, 4, 1); R(g, OUT, hx - 1, hy + 8, 4, 1); R(g, OUT, hx - 5, hy + 7, 4, 1); R(g, "#fff", hx - 8, hy + 8, 1, 2); R(g, "#fff", hx + 1, hy + 8, 1, 2);
